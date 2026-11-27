@@ -301,20 +301,22 @@ export function ElementDetailPage() {
           ) : <div className="state">No hay imagenes publicadas para este elemento.</div>}
         </section>
 
-        <section className="media-list">
-          <h2>{t(language, 'audios')}</h2>
-          {audios.length ? audios.map((audio) => (
-            <AudioPlayer
-              key={audio.id}
-              id={audio.id}
-              title={audio.title}
-              src={mediaUrl(audio.mediaAsset.objectKey)}
-              durationSeconds={audio.durationSeconds}
-              activeAudioId={activeAudioId}
-              onActivate={setActiveAudioId}
-            />
-          )) : <div className="state">No hay audios publicados para este idioma.</div>}
-        </section>
+        {audios.length > 0 ? (
+          <section className="media-list">
+            <h2>{t(language, 'audios')}</h2>
+            {audios.map((audio) => (
+              <AudioPlayer
+                key={audio.id}
+                id={audio.id}
+                title={audio.title}
+                src={mediaUrl(audio.mediaAsset.objectKey)}
+                durationSeconds={audio.durationSeconds}
+                activeAudioId={activeAudioId}
+                onActivate={setActiveAudioId}
+              />
+            ))}
+          </section>
+        ) : null}
 
         {activeRoute ? (
           <section className="active-route-card" aria-label={t(language, 'activeRoute')}>

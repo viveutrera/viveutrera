@@ -152,6 +152,7 @@ export interface SiteContent {
   heroDescription: string;
   cityTitle: string;
   cityText: string;
+  collaboratorSectionTitle?: string;
   collaboratorSectionText?: string;
   specialCollaboratorLabel?: string;
   seoTitle: string;

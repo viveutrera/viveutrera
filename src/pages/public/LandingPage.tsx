@@ -146,7 +146,7 @@ export function LandingPage() {
 
         <section className="section section-stone">
           <div className="section-heading">
-            <h2>Colaboradores</h2>
+            <h2>{content.collaboratorSectionTitle || 'Colaboradores'}</h2>
           </div>
           {auxiliaryCollaborators.length ? (
             <CollaboratorCarousel

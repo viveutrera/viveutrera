@@ -203,6 +203,7 @@ interface SiteTranslationRowRaw {
   hero_description: string;
   city_title: string;
   city_text: string;
+  collaborator_section_title?: string | null;
   collaborator_section_text?: string | null;
   special_collaborator_label?: string | null;
   footer_donations_label?: string | null;
@@ -327,13 +328,22 @@ export const supabaseGuideRepository = {
     const { data: languageRow } = await client.from('languages').select('id').eq('code', language).maybeSingle();
     if (!languageRow) return mockSiteContent.es;
 
+    const siteFields = 'hero_title, hero_slogan, hero_description, city_title, city_text, collaborator_section_text, special_collaborator_label, footer_donations_label, footer_collaborators_label, footer_home_label, footer_guide_label, footer_administration_label, footer_hosts_label, nearby_places_button_label, seo_title, seo_description';
     const response = await client
       .from('site_translations')
-      .select('hero_title, hero_slogan, hero_description, city_title, city_text, collaborator_section_text, special_collaborator_label, footer_donations_label, footer_collaborators_label, footer_home_label, footer_guide_label, footer_administration_label, footer_hosts_label, nearby_places_button_label, seo_title, seo_description')
+      .select(`${siteFields}, collaborator_section_title`)
       .eq('language_id', languageRow.id)
       .maybeSingle();
     let data = response.data as SiteTranslationRowRaw | null;
     let error = response.error;
+    if (error && isMissingColumnError(error)) {
+      const withoutTitle = await client.from('site_translations')
+        .select(siteFields)
+        .eq('language_id', languageRow.id)
+        .maybeSingle();
+      data = withoutTitle.data;
+      error = withoutTitle.error;
+    }
     if (error && isMissingColumnError(error)) {
       const legacy = await client
         .from('site_translations')
@@ -354,6 +364,7 @@ export const supabaseGuideRepository = {
       heroDescription: data.hero_description,
       cityTitle: data.city_title,
       cityText: data.city_text,
+      collaboratorSectionTitle: data.collaborator_section_title?.trim(),
       collaboratorSectionText: data.collaborator_section_text ?? mockSiteContent[language].collaboratorSectionText,
       specialCollaboratorLabel: data.special_collaborator_label ?? mockSiteContent[language].specialCollaboratorLabel,
       footerDonationsLabel: data.footer_donations_label ?? 'Donativos',
@@ -836,6 +847,7 @@ export const adminRepository = {
     city_text: string;
     language_card_text: string;
     language_card_button: string;
+    collaborator_section_title?: string | null;
     collaborator_section_text?: string | null;
     special_collaborator_label?: string | null;
     footer_donations_label?: string | null;
@@ -850,7 +862,7 @@ export const adminRepository = {
   }>) {
     const client = ensureSupabase();
     let { error } = await client.from('site_translations').upsert(translations, { onConflict: 'language_id' });
-    if (error && isMissingColumnError(error)) {
+    if (error && isMissingColumnError(error) && !translations.some((translation) => translation.collaborator_section_title !== undefined)) {
       const legacyTranslations = translations.map((translation) => {
         const legacy: Partial<typeof translation> = { ...translation };
         delete legacy.collaborator_section_text;
