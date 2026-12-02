@@ -1,4 +1,4 @@
-import { MapPin, Search } from 'lucide-react';
+import { ChevronDown, MapPin, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { NearbyPlacesModal } from '../../components/NearbyPlacesModal';
@@ -42,6 +42,9 @@ export function GuidePage() {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [typeId, setTypeId] = useState('');
+  const [typesExpanded, setTypesExpanded] = useState(false);
+  const typeRowRef = useRef<HTMLDivElement>(null);
+  const typeToggleRef = useRef<HTMLButtonElement>(null);
   const [isReady, setReady] = useState(false);
   const [isInitialLoading, setInitialLoading] = useState(true);
   const [isLoadingMore, setLoadingMore] = useState(false);
@@ -80,8 +83,8 @@ export function GuidePage() {
           ? requestedTypeId
           : saved?.typeId && typeData.some((type) => type.id === saved.typeId)
             ? saved.typeId
-            : typeData[0]?.id ?? '';
-        const canRestoreSavedState = Boolean(saved && (!requestedTypeId || saved.typeId === nextTypeId));
+            : '';
+        const canRestoreSavedState = Boolean(saved && saved.typeId === nextTypeId);
 
         setContent(siteData);
         setTypes(typeData);
@@ -121,6 +124,16 @@ export function GuidePage() {
       });
     });
   }, [idioma, requestedTypeId]);
+
+  useEffect(() => {
+    const row = typeRowRef.current;
+    const selected = row?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+    if (!row || !selected) return;
+    const visibleArea = row.getBoundingClientRect();
+    const button = selected.getBoundingClientRect();
+    if (button.left < visibleArea.left) row.scrollLeft += button.left - visibleArea.left;
+    else if (button.right > visibleArea.right) row.scrollLeft += button.right - visibleArea.right;
+  }, [typeId, types, content]);
 
   useEffect(() => {
     elementCountRef.current = elements.length;
@@ -283,6 +296,28 @@ export function GuidePage() {
   if (!content) return <LoadingState />;
 
   const isEmpty = !isInitialLoading && elements.length === 0;
+  const typeOptions = [
+    { id: '', label: t(language, 'all') },
+    ...types.map((type) => ({ id: type.id, label: type.name[language] }))
+  ];
+
+  function renderTypeButtons(fromExpandedList = false) {
+    return typeOptions.map(({ id, label }) => (
+      <Button
+        key={id}
+        type="button"
+        variant={typeId === id ? 'primary' : 'secondary'}
+        aria-pressed={typeId === id}
+        onClick={() => {
+          setTypeId(id);
+          setTypesExpanded(false);
+          if (fromExpandedList) typeToggleRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        {label}
+      </Button>
+    ));
+  }
 
   return (
     <>
@@ -313,12 +348,28 @@ export function GuidePage() {
             <Button type="button" variant="secondary" onClick={locateNearbyPlaces} icon={<MapPin size={18} />}>{t(language, 'whatIsNearby')}</Button>
             <small>{t(language, 'nearbyPrivacy')}</small>
           </div>
-          <div className="pill-row">
-            {types.map((type) => (
-              <Button key={type.id} type="button" variant={typeId === type.id ? 'primary' : 'secondary'} onClick={() => setTypeId(type.id)}>
-                {type.name[language]}
-              </Button>
-            ))}
+          <div className="guide-type-filters">
+            <div className="pill-row" ref={typeRowRef}>
+              {renderTypeButtons()}
+            </div>
+            {types.length > 0 ? (
+              <>
+                <button
+                  type="button"
+                  className="guide-type-toggle"
+                  ref={typeToggleRef}
+                  aria-label={t(language, 'elementTypes')}
+                  aria-expanded={typesExpanded}
+                  aria-controls="guide-type-options"
+                  onClick={() => setTypesExpanded((expanded) => !expanded)}
+                >
+                  <ChevronDown size={24} aria-hidden="true" />
+                </button>
+                <div id="guide-type-options" className="guide-type-options" hidden={!typesExpanded}>
+                  {renderTypeButtons(true)}
+                </div>
+              </>
+            ) : null}
           </div>
         </section>
 

@@ -279,27 +279,25 @@ export function ElementDetailPage() {
         </div>
         {showLongText ? <p className="long-text">{translation.longText}</p> : null}
 
-        <section className="gallery" aria-label="Galeria">
-          {element.images.length ? (
-            <>
-              <figure className="gallery-feature">
-                <button type="button" className="gallery-open" onClick={() => setSelectedImageIndex(0)}>
-                  <img src={mediaUrl(element.images[0].mediaAsset.objectKey)} alt={element.images[0].translations[contentLanguage].altText} loading="lazy" />
-                </button>
-                {featuredImageCaption ? <figcaption>{featuredImageCaption}</figcaption> : null}
-              </figure>
-              {element.images.length > 1 ? (
-                <div className="gallery-thumbs" aria-label="Miniaturas">
-                  {element.images.map((image, index) => (
-                    <button key={image.id} type="button" onClick={() => setSelectedImageIndex(index)} aria-label={`Abrir imagen ${index + 1}`}>
-                      <img src={mediaUrl(mediaObjectKey(image.mediaAsset, 'thumbnail'))} alt="" loading="lazy" />
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </>
-          ) : <div className="state">No hay imagenes publicadas para este elemento.</div>}
-        </section>
+        {element.images.length > 0 ? (
+          <section className="gallery" aria-label="Galeria">
+            <figure className="gallery-feature">
+              <button type="button" className="gallery-open" onClick={() => setSelectedImageIndex(0)}>
+                <img src={mediaUrl(element.images[0].mediaAsset.objectKey)} alt={element.images[0].translations[contentLanguage].altText} loading="lazy" />
+              </button>
+              {featuredImageCaption ? <figcaption>{featuredImageCaption}</figcaption> : null}
+            </figure>
+            {element.images.length > 1 ? (
+              <div className="gallery-thumbs" aria-label="Miniaturas">
+                {element.images.map((image, index) => (
+                  <button key={image.id} type="button" onClick={() => setSelectedImageIndex(index)} aria-label={`Abrir imagen ${index + 1}`}>
+                    <img src={mediaUrl(mediaObjectKey(image.mediaAsset, 'thumbnail'))} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </section>
+        ) : null}
 
         {audios.length > 0 ? (
           <section className="media-list">
@@ -341,14 +339,16 @@ export function ElementDetailPage() {
           </section>
         ) : null}
 
-        <section className="media-list">
-          <h2>{t(language, 'links')}</h2>
-          {links.length ? links.map((link) => (
-            <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="text-link">
-              {link.title} <ExternalLink size={14} />
-            </a>
-          )) : <div className="state">No hay enlaces complementarios publicados para este idioma.</div>}
-        </section>
+        {links.length > 0 ? (
+          <section className="media-list">
+            <h2>{t(language, 'links')}</h2>
+            {links.map((link) => (
+              <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="text-link">
+                {link.title} <ExternalLink size={14} />
+              </a>
+            ))}
+          </section>
+        ) : null}
 
         {canShowNearbyPlaces ? (
           <div className="detail-pagination" aria-label={siteContent?.nearbyPlacesButtonLabel ?? 'Lugares próximos'}>
