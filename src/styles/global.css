@@ -1381,6 +1381,21 @@ p { line-height: 1.65; }
   padding: 0 14px;
 }
 .search-box input { border: 0; outline: 0; width: 100%; }
+.guide-search-box { padding-right: 2px; }
+.guide-search-box input { min-width: 0; }
+.guide-search-box:focus-within { border-color: var(--color-primary); }
+.guide-search-clear {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.guide-search-clear:hover { color: var(--color-accent); }
 .pill-row {
   display: flex;
   flex-wrap: nowrap;

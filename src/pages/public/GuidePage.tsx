@@ -1,4 +1,4 @@
-import { ChevronDown, MapPin, Search } from 'lucide-react';
+import { ChevronDown, CircleX, MapPin, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { NearbyPlacesModal } from '../../components/NearbyPlacesModal';
@@ -40,6 +40,7 @@ export function GuidePage() {
   const [types, setTypes] = useState<ElementType[]>([]);
   const [elements, setElements] = useState<GuideElement[]>([]);
   const [query, setQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [typeId, setTypeId] = useState('');
   const [typesExpanded, setTypesExpanded] = useState(false);
@@ -339,11 +340,30 @@ export function GuidePage() {
         ) : null}
 
         <section className="guide-tools" aria-label="Filtros">
-          <label className="search-box">
-            <Search size={18} />
-            <span className="sr-only">{t(language, 'search')}</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t(language, 'search')} />
-          </label>
+          <div className="search-box guide-search-box">
+            <Search size={18} aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              aria-label={t(language, 'search')}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t(language, 'search')}
+            />
+            {query.length > 0 ? (
+              <button
+                type="button"
+                className="guide-search-clear"
+                aria-label={t(language, 'clearSearch')}
+                onClick={() => {
+                  setQuery('');
+                  setDebouncedQuery('');
+                  searchInputRef.current?.focus();
+                }}
+              >
+                <CircleX size={20} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
           <div className="nearby-tool">
             <Button type="button" variant="secondary" onClick={locateNearbyPlaces} icon={<MapPin size={18} />}>{t(language, 'whatIsNearby')}</Button>
             <small>{t(language, 'nearbyPrivacy')}</small>
