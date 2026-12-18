@@ -6,6 +6,7 @@ import type { ContactContent, SiteContent } from '../domain/types';
 import { defaultLanguageCode, getPersistedLanguage } from '../lib/language';
 import { publicPath } from '../lib/routing';
 import { PwaInstallButton } from './PwaInstallButton';
+import { PushSubscriptionControl } from './PushSubscriptionControl';
 import { HostingIndicator } from './HostingIndicator';
 
 export function PublicFooter() {
@@ -35,6 +36,7 @@ export function PublicFooter() {
       </nav>
       <div className="public-footer-install-section">
         <PwaInstallButton language={language} />
+        <PushSubscriptionControl language={language} />
       </div>
       <div className="public-footer-inner">
         <a className="public-footer-brand" href={publicPath('preview')} aria-label="Ir al inicio de la guia">

@@ -15,6 +15,7 @@ import { AdminLanguages } from './pages/admin/AdminLanguages';
 import { AdminHosts } from './pages/admin/AdminHosts';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminMedia } from './pages/admin/AdminMedia';
+import { AdminNotifications } from './pages/admin/AdminNotifications';
 import { AdminRoutes } from './pages/admin/AdminRoutes';
 import { AdminSettings } from './pages/admin/AdminSettings';
 import { HostDashboard } from './pages/host/HostDashboard';
@@ -68,6 +69,7 @@ export function App() {
         <Route path="elementos/:id" element={<AdminElementEdit />} />
         <Route path="rutas" element={<AdminRoutes />} />
         <Route path="multimedia" element={<AdminMedia />} />
+        <Route path="notificaciones" element={<AdminNotifications />} />
         <Route path="colaboradores" element={<AdminCollaborators />} />
         <Route path="colaboradores-pagina" element={<AdminCollaboratorPageSettings />} />
         <Route path="colaboradores/:id" element={<AdminCollaboratorEdit />} />

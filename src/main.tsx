@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { routerBasename } from './lib/routing';
 import { initializePwaInstall } from './lib/pwaInstall';
+import { initializeWebPush } from './lib/webPush';
 import { AuthProvider } from './routes/useAuth';
 import './styles/global.css';
 
@@ -15,6 +16,7 @@ if (redirect) {
 }
 
 initializePwaInstall();
+initializeWebPush();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

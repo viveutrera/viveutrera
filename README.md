@@ -128,3 +128,7 @@ La primera fase es una SPA para GitHub Pages. Esto permite despliegue simple, pe
 5. Completar subida, borrado y optimizacion de multimedia.
 6. Preparar prerender o generacion estatica si el SEO organico pasa a ser prioritario.
 7. Anadir pruebas de accesibilidad y navegacion publica.
+
+## Notificaciones push
+
+[Configuración en Supabase, despliegue y pruebas](docs/notificaciones-push.md).
