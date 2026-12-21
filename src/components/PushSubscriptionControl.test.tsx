@@ -40,18 +40,16 @@ afterEach(() => {
 describe('first visit alert invitation', () => {
   it('shows the invitation in the guide language without requesting a native permission', async () => {
     render(<PushSubscriptionControl language="fr" placement="guide" />);
-    expect(await screen.findByRole('region', { name: 'Alertes Vive Utrera' })).toBeVisible();
-    const activation = screen.getByRole('button', { name: 'Activer les alertes' });
+    expect(await screen.findByRole('region', { name: 'Activez les notifications' })).toBeVisible();
+    const activation = screen.getByRole('button', { name: 'Activez les notifications' });
     expect(activation).toBeEnabled();
-    expect(activation).toHaveTextContent(/^$/);
-    expect(activation.querySelector('svg')).toBeInTheDocument();
+    expect(activation.closest('section')).toHaveTextContent(/^Activez les notifications$/);
     expect(activatePush).not.toHaveBeenCalled();
   });
 
   it('offers activation only once across guide languages', async () => {
     const first = render(<PushSubscriptionControl language="en" placement="guide" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Turn on notifications' })).toBeVisible();
     first.unmount();
 
     render(<PushSubscriptionControl language="de" placement="guide" />);
@@ -62,7 +60,7 @@ describe('first visit alert invitation', () => {
 
   it('starts activation inside the button click and hides the invitation on success', async () => {
     render(<PushSubscriptionControl language="es" placement="guide" />);
-    const button = await screen.findByRole('button', { name: 'Activar avisos' });
+    const button = await screen.findByRole('button', { name: 'Activa las notificaciones' });
     fireEvent.click(button);
     expect(activatePush).toHaveBeenCalledExactlyOnceWith(registration, null);
     await waitFor(() => expect(screen.queryByRole('region')).not.toBeInTheDocument());
@@ -85,13 +83,17 @@ describe('first visit alert invitation', () => {
   it('explains iPhone installation without using up the invitation for the installed app', async () => {
     vi.mocked(pushSupport).mockReturnValue('install');
     const beforeInstall = render(<PushSubscriptionControl language="es" placement="guide" />);
-    expect(await screen.findByText(/añade la web a la pantalla de inicio/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Activar avisos' })).not.toBeInTheDocument();
+    const invitation = await screen.findByText('Activa las notificaciones');
+    const instructions = screen.getByText(/añade la web a la pantalla de inicio/);
+    expect(instructions).not.toBeVisible();
+    fireEvent.click(invitation);
+    expect(instructions).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Activa las notificaciones' })).not.toBeInTheDocument();
     beforeInstall.unmount();
 
     vi.mocked(pushSupport).mockReturnValue('supported');
     render(<PushSubscriptionControl language="es" placement="guide" />);
-    expect(await screen.findByRole('button', { name: 'Activar avisos' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Activa las notificaciones' })).toBeVisible();
     expect(activatePush).not.toHaveBeenCalled();
   });
 

@@ -320,19 +320,19 @@ export function GuidePage() {
 
   function openTypeFilter() {
     typeDialog.current?.showModal();
-    typeDialog.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+    typeDialog.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
   }
 
   return (
     <>
       <PublicTopNav current={language} languages={languages} pathForLanguage={(code) => `/guia/${code}${typeQuery}`} />
       <main className="guide-page">
-        <PushSubscriptionControl language={language} placement="guide" />
         <GuideHeader
           title={selectedType?.name[language] ?? (types.length ? t(language, 'all') : content.cityTitle)}
           description={selectedType ? selectedType.description[language] || selectedType.description.es : content.cityText}
           imageKey={selectedCover ?? content.cityImageObjectKey}
         />
+        <PushSubscriptionControl language={language} placement="guide" />
         {contentLanguage !== language ? (
           <div className="notice" role="status">
             No hay elementos publicados en {languageName(language, languages)}. Mostrando contenido en {languageName(contentLanguage, languages)}.
@@ -382,7 +382,7 @@ export function GuidePage() {
             ) : null}
             <small id="nearby-privacy">{t(language, 'nearbyPrivacy')}</small>
           </div>
-          <dialog id="guide-type-options" className="modal native-modal" ref={typeDialog} aria-labelledby="guide-type-title">
+          <dialog id="guide-type-options" className="modal native-modal guide-type-dialog" ref={typeDialog} aria-labelledby="guide-type-title">
             <div className="modal-header">
               <h2 id="guide-type-title">{t(language, 'elementTypes')}</h2>
               <Button type="button" variant="ghost" onClick={() => typeDialog.current?.close()}>{t(language, 'close')}</Button>

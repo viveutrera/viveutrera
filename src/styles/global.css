@@ -2643,6 +2643,13 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-soft);
 }
+.guide-type-dialog {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  max-height: min(calc(100dvh - 32px), 980px);
+  margin: auto;
+}
 .native-modal::backdrop { background: rgba(13, 43, 77, 0.5); }
 .native-modal .modal-header { justify-content: space-between; }
 .native-modal .modal-header h2 { margin: 0; }
@@ -3142,9 +3149,27 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
   }
 }
 
-.push-prompt { margin-top: 0; }
+.push-prompt {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.push-prompt button,
+.push-prompt summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.push-prompt button:disabled { opacity: 0.65; cursor: wait; }
 .push-prompt p, .push-preferences p { margin-block: 8px; }
-.push-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .push-preferences { text-align: center; }
 .push-preferences summary { cursor: pointer; }
 .push-enable-button {

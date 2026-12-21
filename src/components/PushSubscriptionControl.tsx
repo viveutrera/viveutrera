@@ -6,32 +6,32 @@ import { Button } from './ui/Button';
 
 const messages = {
   es: {
-    title: 'Avisos de Vive Utrera', preferences: 'Preferencias de avisos',
-    enable: 'Activar avisos', disable: 'Desactivar avisos', dismiss: 'Ahora no',
+    invite: 'Activa las notificaciones', preferences: 'Preferencias de avisos',
+    enable: 'Activar avisos', disable: 'Desactivar avisos',
     purpose: 'Recibe novedades y actividades en este dispositivo.',
     install: 'Para recibir avisos en iPhone o iPad, añade la web a la pantalla de inicio y ábrela desde allí.',
     denied: 'Notificaciones bloqueadas en los ajustes del dispositivo.',
     retry: 'No se pudieron actualizar los avisos. Revisa los permisos y la conexión.'
   },
   en: {
-    title: 'Vive Utrera alerts', preferences: 'Alert preferences',
-    enable: 'Enable alerts', disable: 'Disable alerts', dismiss: 'Not now',
+    invite: 'Turn on notifications', preferences: 'Alert preferences',
+    enable: 'Enable alerts', disable: 'Disable alerts',
     purpose: 'Get news and activity alerts on this device.',
     install: 'To receive alerts on iPhone or iPad, add the site to your Home Screen and open it from there.',
     denied: 'Notifications are blocked in your device settings.',
     retry: 'Could not update alerts. Check permissions and your connection.'
   },
   fr: {
-    title: 'Alertes Vive Utrera', preferences: 'Préférences d’alertes',
-    enable: 'Activer les alertes', disable: 'Désactiver les alertes', dismiss: 'Pas maintenant',
+    invite: 'Activez les notifications', preferences: 'Préférences d’alertes',
+    enable: 'Activer les alertes', disable: 'Désactiver les alertes',
     purpose: 'Recevez les actualités et activités sur cet appareil.',
     install: 'Sur iPhone ou iPad, ajoutez le site à l’écran d’accueil et ouvrez-le depuis cet écran pour recevoir les alertes.',
     denied: 'Les notifications sont bloquées dans les réglages de l’appareil.',
     retry: 'Impossible de mettre à jour les alertes. Vérifiez les autorisations et la connexion.'
   },
   de: {
-    title: 'Mitteilungen von Vive Utrera', preferences: 'Mitteilungseinstellungen',
-    enable: 'Mitteilungen aktivieren', disable: 'Mitteilungen deaktivieren', dismiss: 'Jetzt nicht',
+    invite: 'Aktiviere die Mitteilungen', preferences: 'Mitteilungseinstellungen',
+    enable: 'Mitteilungen aktivieren', disable: 'Mitteilungen deaktivieren',
     purpose: 'Erhalte Nachrichten zu Neuigkeiten und Aktivitäten auf diesem Gerät.',
     install: 'Füge die Website auf dem iPhone oder iPad zum Home-Bildschirm hinzu und öffne sie dort, um Mitteilungen zu erhalten.',
     denied: 'Mitteilungen sind in den Geräteeinstellungen blockiert.',
@@ -115,10 +115,29 @@ export function PushSubscriptionControl({ language, placement }: {
   if (support === 'unavailable' || (support === 'supported' && !registration)) return null;
 
   const canChange = support === 'supported' && !blocked;
+  const error = failed && !blocked ? <p role="status">{copy.retry}</p> : null;
+
+  if (placement === 'guide') {
+    if (!offerOpen || enabled || blocked) return null;
+    return (
+      <section className="push-prompt" aria-label={copy.invite}>
+        {support === 'install' ? (
+          <details>
+            <summary>{copy.invite}</summary>
+            <p>{copy.install}</p>
+          </details>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => void toggle()}>{copy.invite}</button>
+        )}
+        {error}
+      </section>
+    );
+  }
+
   const action = canChange ? (
     <Button
       type="button"
-      variant={placement === 'guide' ? 'primary' : 'secondary'}
+      variant="secondary"
       className={enabled ? undefined : 'push-enable-button'}
       aria-label={enabled ? undefined : copy.enable}
       title={enabled ? undefined : copy.enable}
@@ -130,22 +149,6 @@ export function PushSubscriptionControl({ language, placement }: {
     </Button>
   ) : null;
   const message = support === 'install' ? copy.install : blocked ? copy.denied : copy.purpose;
-  const error = failed && !blocked ? <p role="status">{copy.retry}</p> : null;
-
-  if (placement === 'guide') {
-    if (!offerOpen || enabled) return null;
-    return (
-      <section className="notice push-prompt" aria-label={copy.title}>
-        <strong>{copy.title}</strong>
-        <p role="status">{message}</p>
-        <div className="push-prompt-actions">
-          {action}
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => setOfferOpen(false)}>{copy.dismiss}</Button>
-        </div>
-        {error}
-      </section>
-    );
-  }
 
   return (
     <details className="push-preferences">
