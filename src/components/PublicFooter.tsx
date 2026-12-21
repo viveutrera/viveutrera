@@ -36,7 +36,7 @@ export function PublicFooter() {
       </nav>
       <div className="public-footer-install-section">
         <PwaInstallButton language={language} />
-        <PushSubscriptionControl language={language} />
+        <PushSubscriptionControl language={language} placement="preferences" />
       </div>
       <div className="public-footer-inner">
         <a className="public-footer-brand" href={publicPath('preview')} aria-label="Ir al inicio de la guia">

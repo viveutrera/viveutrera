@@ -3121,6 +3121,19 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
   }
 }
 
+.push-prompt { margin-top: 0; }
+.push-prompt p, .push-preferences p { margin-block: 8px; }
+.push-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.push-preferences { text-align: center; }
+.push-preferences summary { cursor: pointer; }
+.push-enable-button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
 .push-stats, .push-actions {
   display: flex;
   flex-wrap: wrap;

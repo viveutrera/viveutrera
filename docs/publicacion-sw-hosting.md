@@ -6,6 +6,14 @@ los archivos multimedia de `https://viveutrera.es/media`. La API PHP de subida y
 eliminación está en `https://viveutrera.es/api/media.php` y valida los permisos
 de administrador con Supabase.
 
+## Estado de los alojamientos
+
+- [viveutrera.es](https://viveutrera.es/preview/) y `www.viveutrera.es` se sirven desde **SW Hosting**. La publicación del frontend es manual. Cloudflare gestiona la zona DNS y los dos nombres apuntan a SW Hosting.
+- El código se conserva en [GitHub](https://github.com/viveutrera/viveutrera). Se despublicó el despliegue de GitHub Pages y su flujo automático está desactivado. Se conservaron la rama `gh-pages` y la configuración de Pages.
+- [Cloudflare Pages](https://viveutrera.pages.dev/preview/) conserva el despliegue `d7b7034`. Se pausaron los despliegues automáticos de producción y de vista previa.
+- La copia de Cloudflare todavía referencia `media.viveutrera.es` para leer archivos y el Worker `viveutrera-media-api` para gestionarlos. El Worker sigue vinculado al bucket `viveutrera-media`. La web de SW Hosting usa `/media` y `/api/media.php`. Ambas copias comparten los metadatos de Supabase, pero se comprobó que algunos archivos recientes de SW Hosting faltan en R2.
+- R2 y el Worker siguen activos. Se aplazó la copia de R2. Antes de retirarlo, se puede copiar `viveutrera-media` con `rclone copy` usando acceso S3 de solo lectura y verificarlo con `rclone check --download`. Conserva una copia aparte de `/datos/web/media`, que incluye los archivos nuevos de SW Hosting. [Guía de Cloudflare para rclone](https://developers.cloudflare.com/r2/examples/rclone/)
+
 ## Compilación
 
 Configurar `.env.local` (ignorado por Git) con las variables públicas de producción:
@@ -13,6 +21,7 @@ Configurar `.env.local` (ignorado por Git) con las variables públicas de produc
 ```dotenv
 VITE_SUPABASE_URL=https://oartoepbgrxzyjmolgjf.supabase.co
 VITE_SUPABASE_ANON_KEY=<clave pública anon del proyecto>
+VITE_PUSH_VAPID_PUBLIC_KEY=<clave VAPID pública de ViveUtrera>
 VITE_SITE_URL=https://viveutrera.es
 VITE_ASSET_BASE_PATH=/
 ```
@@ -25,8 +34,7 @@ variables ni archivos del ZIP para publicar en SW. Las compilaciones normales
 de Cloudflare conservan su configuración de multimedia independiente.
 
 Las compilaciones SW gestionan archivos exclusivamente en `/datos/web/media`.
-La copia de Cloudflare conserva su Worker y R2: no usar su administrador durante
-la migración, porque comparte la base de datos pero no los archivos nuevos.
+Usa el administrador oficial de `viveutrera.es` para los cambios de multimedia.
 
 ```powershell
 npm run lint
@@ -128,15 +136,10 @@ petición sin caché evitan reutilizar comprobaciones previas durante la transic
 5. Conservar siempre la carpeta `/datos/web/media` ya subida: no forma parte del
    ZIP del frontend y no debe borrarse durante las publicaciones.
 
-## Prueba antes de cambiar DNS
+## Comprobaciones tras publicar
 
-No cambiar aún los servidores DNS. Se puede probar desde un equipo resolviendo
-temporalmente `viveutrera.es` y `www.viveutrera.es` a `81.25.112.119` mediante su
-archivo hosts. Esto afecta solo a ese equipo; retirar las entradas al terminar.
-El alojamiento debe reconocer esos nombres y tener un certificado HTTPS válido.
-No usar la IP como sustituto del dominio para validar PWA o autenticación.
-
-Comprobar:
+Comprueba la versión publicada desde `https://viveutrera.es`. Una subida habitual
+a SW Hosting conserva la configuración DNS.
 
 - `/` y `/preview/`.
 - Una ficha y una ruta abiertas directamente y tras recargar.
@@ -149,14 +152,6 @@ Comprobar:
 archivos estáticos desde él. Confirmar por HTTP que las rutas llegan a Apache y
 que Nginx respeta las cabeceras de revalidación de HTML, service worker y manifiesto.
 Si una ruta devuelve 404 o las cabeceras no se aplican, pedir el ajuste a soporte.
-No se incluye redirección HTTPS/www en esta fase: configurarla y comprobarla en el
-alojamiento una vez disponible el certificado.
 
-Solo después de validar el nuevo alojamiento cambiar los registros web o los
-servidores DNS. Preparar antes los registros de correo, `media` y cualquier otro
-subdominio. Mantener Cloudflare Pages disponible durante la transición.
-
-La distribución SW ya no utiliza R2 ni Workers para leer, subir o eliminar archivos.
-Mantiene Supabase como backend. La copia de Pages sigue teniendo su configuración
-independiente y no se sincroniza automáticamente con los archivos de SW.
-Conservar los originales R2 como copia hasta terminar las comprobaciones.
+Comprueba los avisos con **Administración → Notificaciones → Probar en este dispositivo**.
+La configuración y las pruebas de la PWA se detallan en [Notificaciones push](notificaciones-push.md).

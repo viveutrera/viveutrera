@@ -6,6 +6,7 @@ import { GalleryLightbox } from '../../components/GalleryLightbox';
 import { NearbyPlacesModal } from '../../components/NearbyPlacesModal';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
+import { PushSubscriptionControl } from '../../components/PushSubscriptionControl';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -247,6 +248,7 @@ export function ElementDetailPage() {
     <>
       <PublicTopNav current={language} languages={languages} pathForLanguage={(code) => `/guia/${code}/elemento/${element.slug}`} />
       <main className="detail-page">
+        <PushSubscriptionControl language={language} placement="guide" />
         {contentLanguage !== language ? (
           <div className="notice" role="status">
             Esta ficha no esta publicada en {languageName(language, languages)}. Mostrando contenido en {languageName(contentLanguage, languages)}.

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { NearbyPlacesModal } from '../../components/NearbyPlacesModal';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
+import { PushSubscriptionControl } from '../../components/PushSubscriptionControl';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -324,6 +325,7 @@ export function GuidePage() {
     <>
       <PublicTopNav current={language} languages={languages} pathForLanguage={(code) => `/guia/${code}`} />
       <main className="guide-page">
+        <PushSubscriptionControl language={language} placement="guide" />
         <header className="guide-header">
           <Link to="/preview" className="guide-brand-link" aria-label="Vive Utrera">
             <span>VIVE</span>
