@@ -1,5 +1,7 @@
 const repositoryBase = '/viveutrera';
 
+export const guideCategoriesAnchor = 'tipos-de-elementos';
+
 export function routerBasename() {
   return window.location.pathname === repositoryBase || window.location.pathname.startsWith(`${repositoryBase}/`)
     ? repositoryBase

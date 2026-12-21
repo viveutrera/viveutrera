@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, ExternalLink, Headphones, HeartHandshake, Landmark, Map, Newspaper, Users } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { GuideHeader } from '../../components/GuideHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
@@ -13,7 +13,7 @@ import type { Collaborator, ElementType, Language, LanguageCode, SiteContent } f
 import { t } from '../../i18n/ui';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../../lib/language';
 import { mediaUrl } from '../../lib/media';
-import { publicPath } from '../../lib/routing';
+import { guideCategoriesAnchor, publicPath } from '../../lib/routing';
 import { setSeo } from '../../lib/seo';
 
 const quickLinks = [
@@ -23,6 +23,8 @@ const quickLinks = [
 ];
 
 export function LandingPage() {
+  const { hash } = useLocation();
+  const guideHeading = useRef<HTMLHeadingElement>(null);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [types, setTypes] = useState<ElementType[]>([]);
   const [content, setContent] = useState<SiteContent>();
@@ -59,6 +61,14 @@ export function LandingPage() {
       });
     });
   }, [landingLanguage]);
+
+  const categoriesReady = Boolean(content && types.length);
+
+  useEffect(() => {
+    if (!categoriesReady || hash !== '#' + guideCategoriesAnchor) return;
+    guideHeading.current?.focus({ preventScroll: true });
+    guideHeading.current?.scrollIntoView({ block: 'start' });
+  }, [categoriesReady, hash]);
 
   function changeLandingLanguage(language: LanguageCode) {
     setLandingLanguage(language);
@@ -101,20 +111,27 @@ export function LandingPage() {
           />
 
           {types.length > 0 ? (
-            <nav className="landing-type-grid" aria-label={t(landingLanguage, 'elementTypes')}>
-              {types.slice(0, 4).map((type) => (
-                <Link
-                  key={type.id}
-                  className="card landing-type-card"
-                  state={{ startsNewCatalog: true }}
-                  to={`/guia/${landingLanguage}?tipo=${encodeURIComponent(type.id)}`}
-                >
-                  <strong>{type.name[landingLanguage]}</strong>
-                  <ArrowRight size={18} aria-hidden="true" />
-                  <p>{type.description[landingLanguage] || type.description.es}</p>
-                </Link>
-              ))}
-            </nav>
+            <section aria-labelledby={guideCategoriesAnchor}>
+              <div className="section-heading">
+                <h2 id={guideCategoriesAnchor} className="landing-guide-heading" ref={guideHeading} tabIndex={-1}>
+                  {t(landingLanguage, 'guideTitle')}
+                </h2>
+              </div>
+              <nav className="landing-type-grid" aria-label={t(landingLanguage, 'elementTypes')}>
+                {types.slice(0, 6).map((type) => (
+                  <Link
+                    key={type.id}
+                    className="card landing-type-card"
+                    state={{ startsNewCatalog: true }}
+                    to={`/guia/${landingLanguage}?tipo=${encodeURIComponent(type.id)}`}
+                  >
+                    <strong>{type.name[landingLanguage]}</strong>
+                    <ArrowRight size={18} aria-hidden="true" />
+                    <p>{type.description[landingLanguage] || type.description.es}</p>
+                  </Link>
+                ))}
+              </nav>
+            </section>
           ) : null}
 
           <nav className="card landing-quick-links" aria-label={t(landingLanguage, 'quickLinks')}>
@@ -128,9 +145,6 @@ export function LandingPage() {
         </div>
 
         <section className="section tours-section" aria-label={t(landingLanguage, 'tours')}>
-          <div className="section-heading">
-            <h2>{t(landingLanguage, 'tours')}</h2>
-          </div>
           <div className="tour-action-grid">
             <Card className="tour-action-card">
               <Users size={32} />

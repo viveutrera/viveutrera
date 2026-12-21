@@ -6,7 +6,7 @@ import { NearbyPlacesModal } from '../../components/NearbyPlacesModal';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
 import { PushSubscriptionControl } from '../../components/PushSubscriptionControl';
-import { Button } from '../../components/ui/Button';
+import { Button, ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState, LoadingState } from '../../components/ui/States';
 import { guideRepository } from '../../data/repositories';
@@ -16,6 +16,7 @@ import { haversineDistanceMeters, type NearbyElement } from '../../lib/geolocati
 import { defaultLanguageCode, getPersistedLanguage, isLanguageCode, languageName, persistLanguage, resolveLanguage } from '../../lib/language';
 import { mediaObjectKey, mediaUrl } from '../../lib/media';
 import { PAGE_SIZE } from '../../lib/pagination';
+import { guideCategoriesAnchor } from '../../lib/routing';
 import { setAlternateLanguages, setSeo } from '../../lib/seo';
 
 const GUIDE_STATE_KEY = 'viveutrera:guide-catalog-state';
@@ -340,34 +341,31 @@ export function GuidePage() {
         ) : null}
 
         <section className="guide-tools" aria-label="Filtros">
-          <div className="search-box guide-search-box">
-            <Search size={18} aria-hidden="true" />
-            <input
-              ref={searchInputRef}
-              aria-label={t(language, 'search')}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t(language, 'search')}
-            />
-            {query.length > 0 ? (
-              <button
-                type="button"
-                className="guide-search-clear"
-                aria-label={t(language, 'clearSearch')}
-                onClick={() => {
-                  setQuery('');
-                  setDebouncedQuery('');
-                  searchInputRef.current?.focus();
-                }}
-              >
-                <CircleX size={20} aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
-          <div className="guide-actions">
-            <Button type="button" variant="secondary" onClick={locateNearbyPlaces} icon={<MapPin size={18} />} aria-describedby="nearby-privacy">
-              {t(language, 'whatIsNearby')}
-            </Button>
+          <div className="guide-search-row">
+            <div className="search-box guide-search-box">
+              <Search size={18} aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                aria-label={t(language, 'search')}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t(language, 'search')}
+              />
+              {query.length > 0 ? (
+                <button
+                  type="button"
+                  className="guide-search-clear"
+                  aria-label={t(language, 'clearSearch')}
+                  onClick={() => {
+                    setQuery('');
+                    setDebouncedQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                >
+                  <CircleX size={20} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
             {types.length > 0 ? (
               <button
                 type="button"
@@ -380,7 +378,15 @@ export function GuidePage() {
                 <SlidersHorizontal size={22} aria-hidden="true" />
               </button>
             ) : null}
+          </div>
+          <div className="guide-actions">
+            <Button type="button" variant="secondary" onClick={locateNearbyPlaces} icon={<MapPin size={18} />} aria-describedby="nearby-privacy">
+              {t(language, 'whatIsNearby')}
+            </Button>
             <small id="nearby-privacy">{t(language, 'nearbyPrivacy')}</small>
+            <ButtonLink className="guide-back-link" to={`/preview#${guideCategoriesAnchor}`} variant="secondary">
+              {t(language, 'back')}
+            </ButtonLink>
           </div>
           <dialog id="guide-type-options" className="modal native-modal guide-type-dialog" ref={typeDialog} aria-labelledby="guide-type-title">
             <div className="modal-header">

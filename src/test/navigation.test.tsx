@@ -22,7 +22,9 @@ vi.mock('../data/repositories', async () => {
       getElementTypes: async () => [
         ...elementTypes,
         { ...elementTypes[2], id: 'parks', sortOrder: 4, name: { es: 'Parques' } },
-        { ...elementTypes[2], id: 'markets', sortOrder: 5, name: { es: 'Mercados' } }
+        { ...elementTypes[2], id: 'markets', sortOrder: 5, name: { es: 'Mercados' } },
+        { ...elementTypes[2], id: 'people', sortOrder: 6, name: { es: 'Personajes' } },
+        { ...elementTypes[2], id: 'events', sortOrder: 7, name: { es: 'Eventos' } }
       ],
       getElementPage: async (language: keyof typeof siteContent, { typeId, limit }: { typeId: string; limit: number }) => ({
         items: elements.filter((element) => !typeId || element.typeId === typeId).slice(0, limit),
@@ -42,10 +44,15 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('Vive Utrera navigation', () => {
   it('opens the guide from the ordered landing cards and switches type through the modal', async () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
     sessionStorage.setItem('viveutrera:guide-catalog-state', JSON.stringify({
       language: 'es',
       contentLanguage: 'es',
@@ -64,9 +71,12 @@ describe('Vive Utrera navigation', () => {
       </MemoryRouter>
     );
     expect(await screen.findByRole('heading', { name: 'Una ciudad para escuchar con calma' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Guía', level: 2 })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Tours' })).not.toBeInTheDocument();
     const cards = within(await screen.findByRole('navigation', { name: 'Tipos de elementos' }));
     expect(cards.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      '/guia/es?tipo=type-monument', '/guia/es?tipo=type-street', '/guia/es?tipo=type-culture', '/guia/es?tipo=parks'
+      '/guia/es?tipo=type-monument', '/guia/es?tipo=type-street', '/guia/es?tipo=type-culture',
+      '/guia/es?tipo=parks', '/guia/es?tipo=markets', '/guia/es?tipo=people'
     ]);
     const quickLinks = within(screen.getByRole('navigation', { name: 'Accesos rápidos' })).getAllByRole('link');
     expect(quickLinks.map((link) => link.textContent)).toEqual(['Noticias', 'Ayuda', 'Asociación']);
@@ -78,6 +88,8 @@ describe('Vive Utrera navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Parroquia de Santiago' })).toBeVisible();
 
     const filter = screen.getByRole('button', { name: 'Tipos de elementos' });
+    const searchRow = screen.getByRole('textbox', { name: 'Buscar lugares' }).parentElement?.parentElement;
+    expect(searchRow).toContainElement(filter);
     fireEvent.click(filter);
     const dialog = within(screen.getByRole('dialog', { name: 'Tipos de elementos' }));
     const selected = dialog.getByRole('button', { name: 'Monumentos' });
@@ -87,6 +99,13 @@ describe('Vive Utrera navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Calles', level: 1 })).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Calles y plazas del casco histórico.')).toBeVisible();
+
+    const back = screen.getByRole('link', { name: 'Volver' });
+    expect(back).toHaveAttribute('href', '/preview#tipos-de-elementos');
+    fireEvent.click(back);
+    const guideHeading = await screen.findByRole('heading', { name: 'Guía', level: 2 });
+    expect(guideHeading).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
   });
 
   it('shows the temporary Admin Ayuda message after the Anfitriones menu item', () => {

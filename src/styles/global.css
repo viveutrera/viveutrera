@@ -1001,7 +1001,8 @@ p { line-height: 1.65; }
   display: grid;
   gap: 12px;
 }
-.landing-type-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.landing-guide-heading { scroll-margin-top: 80px; }
+.landing-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .landing-type-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1413,7 +1414,8 @@ p { line-height: 1.65; }
   padding: 0 14px;
 }
 .search-box input { border: 0; outline: 0; width: 100%; }
-.guide-search-box { padding-right: 2px; }
+.guide-search-row { display: flex; gap: 12px; }
+.guide-search-box { flex: 1; min-width: 0; padding-right: 2px; }
 .guide-search-box input { min-width: 0; }
 .guide-search-box:focus-within { border-color: var(--color-primary); }
 .guide-search-clear {
@@ -1428,13 +1430,8 @@ p { line-height: 1.65; }
   cursor: pointer;
 }
 .guide-search-clear:hover { color: var(--color-accent); }
-.guide-actions .guide-type-toggle {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  width: 48px;
-  padding: 0;
-}
+.guide-type-toggle { flex: 0 0 48px; padding: 0; }
+.guide-back-link { grid-column: 3; grid-row: 1; justify-self: end; }
 .guide-type-options {
   display: grid;
   gap: 8px;
@@ -2883,7 +2880,7 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
   .guide-header { padding: 20px; }
   .guide-actions { grid-template-columns: minmax(0, 1fr) auto; }
   .guide-actions .button:first-child { justify-self: start; }
-  .guide-actions .guide-type-toggle { grid-column: 2; }
+  .guide-back-link { grid-column: 2; }
   .guide-actions small {
     grid-column: 1 / -1;
     grid-row: 2;
