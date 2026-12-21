@@ -1,22 +1,30 @@
-import { ArrowRight, CalendarDays, ExternalLink, Headphones, Landmark, Map, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, ExternalLink, Headphones, HeartHandshake, Landmark, Map, Newspaper, Users } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GuideHeader } from '../../components/GuideHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
 import { ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { LoadingState } from '../../components/ui/States';
 import { guideRepository } from '../../data/repositories';
-import type { Collaborator, Language, LanguageCode, SiteContent } from '../../domain/types';
+import type { Collaborator, ElementType, Language, LanguageCode, SiteContent } from '../../domain/types';
 import { t } from '../../i18n/ui';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../../lib/language';
 import { mediaUrl } from '../../lib/media';
 import { publicPath } from '../../lib/routing';
 import { setSeo } from '../../lib/seo';
 
+const quickLinks = [
+  { label: 'Noticias', icon: Newspaper },
+  { label: 'Ayuda', icon: HeartHandshake },
+  { label: 'Asociación', icon: Users }
+];
+
 export function LandingPage() {
   const [languages, setLanguages] = useState<Language[]>([]);
+  const [types, setTypes] = useState<ElementType[]>([]);
   const [content, setContent] = useState<SiteContent>();
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [landingLanguage, setLandingLanguage] = useState<LanguageCode>(getPersistedLanguage() ?? defaultLanguageCode);
@@ -24,10 +32,12 @@ export function LandingPage() {
   useEffect(() => {
     Promise.all([
       guideRepository.getLanguages(),
-      guideRepository.getCollaborators()
-    ]).then(([languageData, collaboratorData]) => {
+      guideRepository.getCollaborators(),
+      guideRepository.getElementTypes()
+    ]).then(([languageData, collaboratorData, typeData]) => {
       setLanguages(languageData);
       setCollaborators(collaboratorData);
+      setTypes(typeData);
     });
   }, []);
 
@@ -82,21 +92,40 @@ export function LandingPage() {
       </header>
 
       <main>
-        <section className="section landing-language-section">
-          <div className="language-grid">
-            {languages.map((language) => (
-              <Card key={language.id} className="language-card">
-                <Link className="flag-link" to={`/guia/${language.code}`} onClick={() => persistLanguage(language.code)} aria-label={`Abrir guia en ${language.nativeName}`}>
-                  <img className="flag" src={publicPath(flagPath(language.code, true))} alt={language.nativeName} />
+        <div className="section landing-guide-section">
+          <GuideHeader
+            title={content.cityTitle}
+            description={content.cityText}
+            imageKey={content.cityImageObjectKey}
+            isLanding
+          />
+
+          {types.length > 0 ? (
+            <nav className="landing-type-grid" aria-label={t(landingLanguage, 'elementTypes')}>
+              {types.slice(0, 4).map((type) => (
+                <Link
+                  key={type.id}
+                  className="card landing-type-card"
+                  state={{ startsNewCatalog: true }}
+                  to={`/guia/${landingLanguage}?tipo=${encodeURIComponent(type.id)}`}
+                >
+                  <strong>{type.name[landingLanguage]}</strong>
+                  <ArrowRight size={18} aria-hidden="true" />
+                  <p>{type.description[landingLanguage] || type.description.es}</p>
                 </Link>
-                <p>{language.code === 'es' ? language.cardText.replace('espanol', 'español') : language.cardText}</p>
-                <ButtonLink to={`/guia/${language.code}`} variant="primary" onClick={() => persistLanguage(language.code)}>
-                  {language.cardButton} <ArrowRight size={16} />
-                </ButtonLink>
-              </Card>
+              ))}
+            </nav>
+          ) : null}
+
+          <nav className="card landing-quick-links" aria-label={t(landingLanguage, 'quickLinks')}>
+            {quickLinks.map(({ label, icon: Icon }) => (
+              <a key={label} href="https://viveutrera.es">
+                <Icon size={24} aria-hidden="true" />
+                <span>{label}</span>
+              </a>
             ))}
-          </div>
-        </section>
+          </nav>
+        </div>
 
         <section className="section tours-section" aria-label={t(landingLanguage, 'tours')}>
           <div className="section-heading">
@@ -246,8 +275,4 @@ function CollaboratorCard({ collaborator, language, ariaHidden = false, showThan
 
 function collaboratorTranslation(collaborator: Collaborator, language: LanguageCode) {
   return collaborator.translations[language] ?? collaborator.translations.es;
-}
-
-function flagPath(language: LanguageCode, round: boolean) {
-  return `flags/flag-${language}${round ? '-round' : ''}.png`;
 }

@@ -386,7 +386,7 @@ export const supabaseGuideRepository = {
     const client = ensureSupabase();
     const { data, error } = await client
       .from('element_types')
-      .select('id, slug, icon, sort_order, is_active, element_type_translations(name, languages(code))')
+      .select('id, slug, icon, sort_order, is_active, element_type_translations(name, description, languages(code))')
       .eq('is_active', true)
       .order('sort_order');
 
@@ -394,9 +394,11 @@ export const supabaseGuideRepository = {
 
     return (data ?? []).map((row) => {
       const names = emptyTranslations(() => row.slug);
+      const descriptions = emptyTranslations(() => '');
       row.element_type_translations?.forEach((translation) => {
         const code = asLanguageCode(relatedLanguageCode(translation.languages));
         names[code] = translation.name;
+        descriptions[code] = translation.description ?? '';
       });
 
       return {
@@ -405,7 +407,8 @@ export const supabaseGuideRepository = {
         icon: row.icon ?? 'landmark',
         sortOrder: row.sort_order,
         isActive: row.is_active,
-        name: names
+        name: names,
+        description: descriptions
       };
     });
   },

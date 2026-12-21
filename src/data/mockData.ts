@@ -55,9 +55,9 @@ export const siteContent: Record<LanguageCode, SiteContent> = {
 };
 
 export const elementTypes: ElementType[] = [
-  { id: 'type-monument', slug: 'monumentos', icon: 'landmark', isActive: true, sortOrder: 1, name: { es: 'Monumentos', en: 'Monuments', fr: 'Monuments', de: 'Denkmaler' } },
-  { id: 'type-street', slug: 'calles', icon: 'map', isActive: true, sortOrder: 2, name: { es: 'Calles', en: 'Streets', fr: 'Rues', de: 'Strassen' } },
-  { id: 'type-culture', slug: 'cultura', icon: 'music', isActive: true, sortOrder: 3, name: { es: 'Cultura', en: 'Culture', fr: 'Culture', de: 'Kultur' } }
+  { id: 'type-monument', slug: 'monumentos', icon: 'landmark', isActive: true, sortOrder: 1, name: { es: 'Monumentos', en: 'Monuments', fr: 'Monuments', de: 'Denkmaler' }, description: { es: 'Iglesias, palacios y otros monumentos de Utrera.', en: 'Churches, palaces and other monuments in Utrera.', fr: 'Églises, palais et autres monuments d’Utrera.', de: 'Kirchen, Paläste und weitere Denkmäler in Utrera.' } },
+  { id: 'type-street', slug: 'calles', icon: 'map', isActive: true, sortOrder: 2, name: { es: 'Calles', en: 'Streets', fr: 'Rues', de: 'Strassen' }, description: { es: 'Calles y plazas del casco histórico.', en: 'Streets and squares in the historic centre.', fr: 'Rues et places du centre historique.', de: 'Straßen und Plätze der Altstadt.' } },
+  { id: 'type-culture', slug: 'cultura', icon: 'music', isActive: true, sortOrder: 3, name: { es: 'Cultura', en: 'Culture', fr: 'Culture', de: 'Kultur' }, description: { es: 'Espacios culturales y tradiciones de Utrera.', en: 'Cultural venues and traditions in Utrera.', fr: 'Lieux culturels et traditions d’Utrera.', de: 'Kulturorte und Traditionen in Utrera.' } }
 ];
 
 const image = {

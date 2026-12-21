@@ -20,6 +20,7 @@ export interface ElementType {
   slug: string;
   icon: string;
   name: Record<LanguageCode, string>;
+  description: Record<LanguageCode, string>;
   isActive: boolean;
   sortOrder: number;
 }

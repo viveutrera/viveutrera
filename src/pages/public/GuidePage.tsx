@@ -1,6 +1,7 @@
-import { ChevronDown, CircleX, MapPin, Search } from 'lucide-react';
+import { Check, CircleX, MapPin, Search, SlidersHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
+import { GuideHeader } from '../../components/GuideHeader';
 import { NearbyPlacesModal } from '../../components/NearbyPlacesModal';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
@@ -12,7 +13,7 @@ import { guideRepository } from '../../data/repositories';
 import type { ElementType, GuideElement, Language, LanguageCode, SiteContent } from '../../domain/types';
 import { t } from '../../i18n/ui';
 import { haversineDistanceMeters, type NearbyElement } from '../../lib/geolocation';
-import { defaultLanguageCode, isLanguageCode, languageName, persistLanguage, resolveLanguage } from '../../lib/language';
+import { defaultLanguageCode, getPersistedLanguage, isLanguageCode, languageName, persistLanguage, resolveLanguage } from '../../lib/language';
 import { mediaObjectKey, mediaUrl } from '../../lib/media';
 import { PAGE_SIZE } from '../../lib/pagination';
 import { setAlternateLanguages, setSeo } from '../../lib/seo';
@@ -30,8 +31,11 @@ interface SavedGuideState {
 }
 
 export function GuidePage() {
-  const { idioma = 'es' } = useParams();
+  const { idioma = getPersistedLanguage() ?? defaultLanguageCode } = useParams();
   const [searchParams] = useSearchParams();
+  const { state } = useLocation();
+  const navigationType = useNavigationType();
+  const startsNewCatalog = navigationType === 'PUSH' && state?.startsNewCatalog === true;
   const requestedLanguage = isLanguageCode(idioma) ? idioma : undefined;
   const requestedTypeId = searchParams.get('tipo') ?? '';
   const [content, setContent] = useState<SiteContent>();
@@ -44,9 +48,9 @@ export function GuidePage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [typeId, setTypeId] = useState('');
-  const [typesExpanded, setTypesExpanded] = useState(false);
-  const typeRowRef = useRef<HTMLDivElement>(null);
-  const typeToggleRef = useRef<HTMLButtonElement>(null);
+  const typeDialog = useRef<HTMLDialogElement>(null);
+  const [typeCover, setTypeCover] = useState<{ key: string; imageKey?: string }>();
+  const typeCoverKey = `${language}:${typeId}`;
   const [isReady, setReady] = useState(false);
   const [isInitialLoading, setInitialLoading] = useState(true);
   const [isLoadingMore, setLoadingMore] = useState(false);
@@ -67,10 +71,12 @@ export function GuidePage() {
   const readyRef = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
     setReady(false);
     readyRef.current = false;
     requestIdRef.current += 1;
     guideRepository.getLanguages().then((languageData) => {
+      if (cancelled) return;
       const resolved = resolveLanguage(idioma, languageData);
       setLanguages(languageData);
       setLanguage(resolved);
@@ -80,12 +86,13 @@ export function GuidePage() {
         guideRepository.getSiteContent(resolved),
         guideRepository.getElementTypes()
       ]).then(([siteData, typeData]) => {
-        const saved = readSavedGuideState(resolved);
+        if (cancelled) return;
+        const saved = startsNewCatalog ? undefined : readSavedGuideState(resolved);
         const nextTypeId = requestedTypeId && typeData.some((type) => type.id === requestedTypeId)
           ? requestedTypeId
-          : saved?.typeId && typeData.some((type) => type.id === saved.typeId)
+          : saved && (saved.typeId === '' || typeData.some((type) => type.id === saved.typeId))
             ? saved.typeId
-            : '';
+            : typeData[0]?.id ?? '';
         const canRestoreSavedState = Boolean(saved && saved.typeId === nextTypeId);
 
         setContent(siteData);
@@ -125,17 +132,21 @@ export function GuidePage() {
         readyRef.current = true;
       });
     });
-  }, [idioma, requestedTypeId]);
+    return () => { cancelled = true; };
+  }, [idioma, requestedTypeId, startsNewCatalog]);
 
   useEffect(() => {
-    const row = typeRowRef.current;
-    const selected = row?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
-    if (!row || !selected) return;
-    const visibleArea = row.getBoundingClientRect();
-    const button = selected.getBoundingClientRect();
-    if (button.left < visibleArea.left) row.scrollLeft += button.left - visibleArea.left;
-    else if (button.right > visibleArea.right) row.scrollLeft += button.right - visibleArea.right;
-  }, [typeId, types, content]);
+    if (!isReady || !typeId) return;
+    let cancelled = false;
+    guideRepository.getElementPage(language, { offset: 0, limit: 1, typeId }).then(({ items }) => {
+      if (cancelled) return;
+      const cover = items[0]?.images[0];
+      setTypeCover({ key: typeCoverKey, imageKey: cover ? mediaObjectKey(cover.mediaAsset, 'main') : undefined });
+    }).catch(() => {
+      if (!cancelled) setTypeCover({ key: typeCoverKey });
+    });
+    return () => { cancelled = true; };
+  }, [isReady, language, typeCoverKey, typeId]);
 
   useEffect(() => {
     elementCountRef.current = elements.length;
@@ -303,38 +314,25 @@ export function GuidePage() {
     ...types.map((type) => ({ id: type.id, label: type.name[language] }))
   ];
 
-  function renderTypeButtons(fromExpandedList = false) {
-    return typeOptions.map(({ id, label }) => (
-      <Button
-        key={id}
-        type="button"
-        variant={typeId === id ? 'primary' : 'secondary'}
-        aria-pressed={typeId === id}
-        onClick={() => {
-          setTypeId(id);
-          setTypesExpanded(false);
-          if (fromExpandedList) typeToggleRef.current?.focus({ preventScroll: true });
-        }}
-      >
-        {label}
-      </Button>
-    ));
+  const selectedType = types.find((type) => type.id === typeId);
+  const selectedCover = typeCover?.key === typeCoverKey ? typeCover.imageKey : undefined;
+  const typeQuery = typeId ? `?tipo=${encodeURIComponent(typeId)}` : '';
+
+  function openTypeFilter() {
+    typeDialog.current?.showModal();
+    typeDialog.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
   }
 
   return (
     <>
-      <PublicTopNav current={language} languages={languages} pathForLanguage={(code) => `/guia/${code}`} />
+      <PublicTopNav current={language} languages={languages} pathForLanguage={(code) => `/guia/${code}${typeQuery}`} />
       <main className="guide-page">
         <PushSubscriptionControl language={language} placement="guide" />
-        <header className="guide-header">
-          <Link to="/preview" className="guide-brand-link" aria-label="Vive Utrera">
-            <span>VIVE</span>
-            <span>UTRERA</span>
-          </Link>
-          {content.cityImageObjectKey ? <img className="guide-cover" src={mediaUrl(content.cityImageObjectKey)} alt="" loading="eager" /> : null}
-          <h1>{content.cityTitle}</h1>
-          <p>{content.cityText}</p>
-        </header>
+        <GuideHeader
+          title={selectedType?.name[language] ?? (types.length ? t(language, 'all') : content.cityTitle)}
+          description={selectedType ? selectedType.description[language] || selectedType.description.es : content.cityText}
+          imageKey={selectedCover ?? content.cityImageObjectKey}
+        />
         {contentLanguage !== language ? (
           <div className="notice" role="status">
             No hay elementos publicados en {languageName(language, languages)}. Mostrando contenido en {languageName(contentLanguage, languages)}.
@@ -366,33 +364,47 @@ export function GuidePage() {
               </button>
             ) : null}
           </div>
-          <div className="nearby-tool">
-            <Button type="button" variant="secondary" onClick={locateNearbyPlaces} icon={<MapPin size={18} />}>{t(language, 'whatIsNearby')}</Button>
-            <small>{t(language, 'nearbyPrivacy')}</small>
-          </div>
-          <div className="guide-type-filters">
-            <div className="pill-row" ref={typeRowRef}>
-              {renderTypeButtons()}
-            </div>
+          <div className="guide-actions">
+            <Button type="button" variant="secondary" onClick={locateNearbyPlaces} icon={<MapPin size={18} />} aria-describedby="nearby-privacy">
+              {t(language, 'whatIsNearby')}
+            </Button>
             {types.length > 0 ? (
-              <>
-                <button
-                  type="button"
-                  className="guide-type-toggle"
-                  ref={typeToggleRef}
-                  aria-label={t(language, 'elementTypes')}
-                  aria-expanded={typesExpanded}
-                  aria-controls="guide-type-options"
-                  onClick={() => setTypesExpanded((expanded) => !expanded)}
-                >
-                  <ChevronDown size={24} aria-hidden="true" />
-                </button>
-                <div id="guide-type-options" className="guide-type-options" hidden={!typesExpanded}>
-                  {renderTypeButtons(true)}
-                </div>
-              </>
+              <button
+                type="button"
+                className="button button-secondary guide-type-toggle"
+                aria-label={t(language, 'elementTypes')}
+                aria-haspopup="dialog"
+                aria-controls="guide-type-options"
+                onClick={openTypeFilter}
+              >
+                <SlidersHorizontal size={22} aria-hidden="true" />
+              </button>
             ) : null}
+            <small id="nearby-privacy">{t(language, 'nearbyPrivacy')}</small>
           </div>
+          <dialog id="guide-type-options" className="modal native-modal" ref={typeDialog} aria-labelledby="guide-type-title">
+            <div className="modal-header">
+              <h2 id="guide-type-title">{t(language, 'elementTypes')}</h2>
+              <Button type="button" variant="ghost" onClick={() => typeDialog.current?.close()}>{t(language, 'close')}</Button>
+            </div>
+            <div className="guide-type-options">
+              {typeOptions.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`button ${typeId === id ? 'button-primary' : 'button-secondary'}`}
+                  aria-pressed={typeId === id}
+                  onClick={() => {
+                    setTypeId(id);
+                    typeDialog.current?.close();
+                  }}
+                >
+                  {label}
+                  {typeId === id ? <Check size={18} aria-hidden="true" /> : null}
+                </button>
+              ))}
+            </div>
+          </dialog>
         </section>
 
         {isInitialLoading ? (

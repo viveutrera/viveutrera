@@ -45,7 +45,7 @@ export function App() {
         <Route path="/rutas" element={<RoutesPage />} />
         <Route path="/rutas/:idioma" element={<RoutesPage />} />
         <Route path="/rutas/:idioma/:slug" element={<RouteDetailPage />} />
-        <Route path="/guia/:idioma" element={<GuidePage />} />
+        <Route path="/guia/:idioma?" element={<GuidePage />} />
         <Route path="/guia/:idioma/elemento/:slug" element={<ElementDetailPage />} />
       </Route>
       <Route path="/admin/login" element={<AdminLogin />} />
