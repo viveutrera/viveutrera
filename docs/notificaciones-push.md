@@ -1,6 +1,6 @@
 # Notificaciones push de Vive Utrera
 
-La primera visita a la guía o a una ficha muestra una invitación a activar los avisos en el idioma seleccionado. Cambiar de idioma no repite la invitación. La activación se ofrece con un botón de campana que conserva una etiqueta accesible en cada idioma. Los visitantes pueden activar o desactivar los avisos desde Preferencias de avisos, en el pie de la guía. La decisión de permitirlos se toma en el diálogo nativo del navegador. La suscripción se mantiene por dispositivo y por origen web. La administración está en **Administración → Notificaciones** y requiere el rol de administrador existente.
+La primera visita a la guía o a una ficha muestra una invitación a activar los avisos en el idioma seleccionado. Cambiar de idioma no repite la invitación. La activación se ofrece con un botón de campana que conserva una etiqueta accesible en cada idioma. Los visitantes pueden activar o desactivar los avisos desde Preferencias de avisos, en el pie de la guía. La decisión de permitirlos se toma en el diálogo nativo del navegador. La suscripción se mantiene por dispositivo y por origen web. La administración está en **Administración → Advanced Setup - Webmaster → Notificaciones** y requiere el rol de administrador existente.
 
 ## Estado en producción
 
@@ -48,7 +48,7 @@ Ejecuta [push-cron.sql](../supabase/push-cron.sql) en el SQL Editor. Crea `viveu
 
 1. Abre la guía publicada por HTTPS. En Android usa Chrome u otro navegador con Web Push. En iPhone o iPad usa iOS o iPadOS 16.4 o posterior y añade la web a la pantalla de inicio. Abre la aplicación desde su icono.
 2. Entra en la guía y pulsa la **campana** de la invitación de primera visita. Si ya la cerraste, abre **Preferencias de avisos** en el pie. Concede el permiso en el diálogo nativo. Para revisar el permiso tras denegarlo, usa los ajustes de notificaciones del sistema o del navegador.
-3. En ese mismo navegador y con el mismo origen, entra en **Administración → Notificaciones**. Redacta un aviso con destino `/rutas/es` o `/guia/es`. Pulsa **Probar en este dispositivo**. Si aún no tienes permiso y la plataforma admite la solicitud, esa acción también puede pedirlo.
+3. En ese mismo navegador y con el mismo origen, entra en **Administración → Advanced Setup - Webmaster → Notificaciones**. Redacta un aviso con destino `/rutas/es` o `/guia/es`. Pulsa **Probar en este dispositivo**. Si aún no tienes permiso y la plataforma admite la solicitud, esa acción también puede pedirlo.
 4. Comprueba el aviso del sistema y toca el aviso para verificar el destino. Para probar con el dispositivo bloqueado o con la PWA en segundo plano, programa un envío de prueba dirigido a la suscripción de ese dispositivo mediante la API descrita abajo. Comprueba que llega en segundo plano y que abre la ruta al tocarlo. Obtén el UUID de prueba de `target_subscription_id` en la respuesta de la función al pulsar **Probar en este dispositivo**. Se puede consultar la respuesta en la pestaña Red del navegador.
 5. Vuelve al pie de la guía, abre **Preferencias de avisos**, pulsa **Desactivar avisos** y comprueba que deja de recibir envíos.
 

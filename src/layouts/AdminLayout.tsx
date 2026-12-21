@@ -9,7 +9,6 @@ import { useAuth } from '../routes/authContext';
 const links = [
   { to: '/admin/configuracion', label: 'Configuracion', icon: Settings },
   { to: '/admin/donativos', label: 'Donativos', icon: HeartHandshake },
-  { to: '/admin/notificaciones', label: 'Notificaciones', icon: Bell },
   { to: '/admin/tipos', label: 'Tipos', icon: Landmark },
   { to: '/admin/elementos', label: 'Elementos', icon: Landmark },
   { to: '/admin/rutas', label: 'Rutas', icon: Map },
@@ -21,7 +20,8 @@ const links = [
 const advancedLinks = [
   { to: '/admin/panel', label: 'Panel', icon: LayoutDashboard },
   { to: '/admin/idiomas', label: 'Idiomas', icon: Languages },
-  { to: '/admin/multimedia', label: 'Multimedia', icon: Image }
+  { to: '/admin/multimedia', label: 'Multimedia', icon: Image },
+  { to: '/admin/notificaciones', label: 'Notificaciones', icon: Bell }
 ];
 
 export function AdminLayout() {

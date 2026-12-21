@@ -153,5 +153,5 @@ archivos estáticos desde él. Confirmar por HTTP que las rutas llegan a Apache 
 que Nginx respeta las cabeceras de revalidación de HTML, service worker y manifiesto.
 Si una ruta devuelve 404 o las cabeceras no se aplican, pedir el ajuste a soporte.
 
-Comprueba los avisos con **Administración → Notificaciones → Probar en este dispositivo**.
+Comprueba los avisos con **Administración → Advanced Setup - Webmaster → Notificaciones → Probar en este dispositivo**.
 La configuración y las pruebas de la PWA se detallan en [Notificaciones push](notificaciones-push.md).
