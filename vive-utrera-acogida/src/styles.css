@@ -213,6 +213,15 @@ select {
 .brand-cross { flex-shrink: 0; color: #c52235; }
 .public-header { position: sticky; top: 0; z-index: 2; padding-top: env(safe-area-inset-top); }
 .public-header .header-content { flex-wrap: nowrap; }
+.public-header-actions { display: flex; align-items: center; gap: .75rem; }
+.public-admin-link {
+  display: none;
+  font-weight: 600;
+  text-underline-offset: .15em;
+}
+@media (min-width: 64rem) {
+  .public-admin-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
 .language-control {
   position: relative;
   flex-shrink: 0;

@@ -38,7 +38,10 @@ it('shows the public name, language selector, search and offline footer', async 
   await screen.findByRole('combobox', { name: 'Seleccionar idioma' });
   const header = within(screen.getByRole('banner'));
   expect(header.getByRole('link', { name: 'Vive Utrera Acoge' }).querySelector('.brand-cross')).toBeTruthy();
-  expect(header.getByRole('combobox', { name: 'Seleccionar idioma' })).toBeTruthy();
+  const language = header.getByRole('combobox', { name: 'Seleccionar idioma' });
+  const admin = header.getByRole('link', { name: 'Administración' });
+  expect(admin.getAttribute('href')).toBe('/acogida/admin/');
+  expect(language.closest('label')?.previousElementSibling).toBe(admin);
   expect(header.queryByRole('link', { name: 'Acceso sin conexión' })).toBeNull();
   expect(screen.getByRole('searchbox', { name: 'Busca un servicio' }).getAttribute('placeholder')).toBe('Busca un servicio');
   expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Acceso sin conexión' })).toBeTruthy();

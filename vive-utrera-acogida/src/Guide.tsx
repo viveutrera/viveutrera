@@ -356,7 +356,10 @@ function PublicHeader({ children, onHome }: { children?: ReactNode; onHome?: () 
           <span>Vive Utrera <strong>Acoge</strong></span>
           <Plus className="brand-cross" size={17} strokeWidth={3.5} aria-hidden="true" />
         </Link>
-        {children}
+        <div className="public-header-actions">
+          <a className="public-admin-link" href={import.meta.env.BASE_URL + 'admin/'}>Administración</a>
+          {children}
+        </div>
       </div>
     </header>
   );
