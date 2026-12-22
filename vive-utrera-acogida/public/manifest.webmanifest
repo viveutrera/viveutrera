@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Vive Utrera Acoge",
+  "short_name": "Acoge",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#28537f",
+  "background_color": "#f2f6fc",
+  "icons": [
+    { "src": "icons/acoge-cruz-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/acoge-cruz-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

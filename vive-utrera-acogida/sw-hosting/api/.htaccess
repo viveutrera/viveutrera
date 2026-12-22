@@ -1,0 +1,8 @@
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(media-config|audio)\.php$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>

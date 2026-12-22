@@ -1,0 +1,175 @@
+{
+  "defaultLanguage": "es",
+  "languages": [
+    {
+      "code": "es",
+      "label": "Español",
+      "active": true,
+      "textEnabled": true
+    },
+    {
+      "code": "en",
+      "label": "English",
+      "active": true,
+      "textEnabled": true
+    },
+    {
+      "code": "ar",
+      "label": "Árabe",
+      "active": true,
+      "textEnabled": false
+    }
+  ],
+  "messages": {
+    "es": {
+      "back": "Volver a la guía",
+      "missing": "Ficha o categoría no disponible",
+      "home.title": "Encuentra ayuda en Utrera",
+      "home.description": "Consulta servicios de salud, transporte y atención ciudadana. Escucha la información disponible en tu idioma.",
+      "home.search": "Busca un servicio",
+      "home.featured": "Servicios destacados",
+      "home.categories": "Explorar por categoría",
+      "home.results": "Resultados",
+      "home.noResults": "No se encontraron servicios.",
+      "language.select": "Seleccionar idioma",
+      "language.audioOnly": "solo audio",
+      "language.textIn": "Texto disponible en",
+      "audio.listen": "Escuchar",
+      "audio.language": "Idioma del audio",
+      "audio.track": "Grabación",
+      "audio.available": "Audio disponible",
+      "audio.stop": "Detener",
+      "audio.error": "No se pudo reproducir la grabación.",
+      "demo": "Versión de demostración. Las fichas son ejemplos y no contienen información de servicio verificada.",
+      "home.empty": "Todavía no hay servicios publicados.",
+      "location.details": "Datos del servicio",
+      "location.address": "Dirección",
+      "location.phone": "Llamar",
+      "location.website": "Sitio web",
+      "location.schedule": "Horario",
+      "location.map": "Ver en el mapa",
+      "location.directions": "Cómo llegar",
+      "location.additional": "Información adicional"
+    },
+    "en": {
+      "back": "Back to the guide",
+      "missing": "Listing or category unavailable",
+      "home.title": "Find help in Utrera",
+      "home.description": "Find health, transport and public services. Listen to information available in your language.",
+      "home.search": "Find a service",
+      "home.featured": "Featured services",
+      "home.categories": "Browse by category",
+      "home.results": "Search results",
+      "home.noResults": "No services found.",
+      "language.select": "Select language",
+      "language.audioOnly": "audio only",
+      "language.textIn": "Text available in",
+      "audio.listen": "Listen",
+      "audio.language": "Audio language",
+      "audio.track": "Recording",
+      "audio.available": "Audio available",
+      "audio.stop": "Stop",
+      "audio.error": "The recording could not be played.",
+      "demo": "Demo version. Listings are examples and do not contain verified service information.",
+      "home.empty": "There are no published services yet.",
+      "location.details": "Service details",
+      "location.address": "Address",
+      "location.phone": "Call",
+      "location.website": "Website",
+      "location.schedule": "Opening hours",
+      "location.map": "View on map",
+      "location.directions": "How to get there",
+      "location.additional": "Additional information"
+    }
+  },
+  "categories": [
+    {
+      "id": "salud",
+      "icon": "health",
+      "names": {
+        "es": "Salud",
+        "en": "Health"
+      }
+    },
+    {
+      "id": "transporte",
+      "icon": "transit",
+      "names": {
+        "es": "Transporte",
+        "en": "Transport"
+      }
+    },
+    {
+      "id": "servicios",
+      "icon": "services",
+      "names": {
+        "es": "Servicios públicos",
+        "en": "Public services"
+      }
+    }
+  ],
+  "locations": [
+    {
+      "id": "oficina-de-acogida",
+      "categoryId": "servicios",
+      "featured": true,
+      "translations": {
+        "es": {
+          "name": "Oficina de acogida",
+          "description": "Ejemplo de un punto de orientación para conocer los recursos locales.",
+          "status": "published"
+        },
+        "en": {
+          "name": "Welcome office",
+          "description": "Example of an information point for learning about local services.",
+          "status": "published"
+        }
+      },
+      "audios": [
+        {
+          "id": "welcome-es",
+          "language": "es",
+          "title": "Oficina de acogida",
+          "path": "demo/welcome-es.mp3"
+        },
+        {
+          "id": "welcome-en",
+          "language": "en",
+          "title": "About the welcome office",
+          "path": "demo/welcome-en.mp3"
+        }
+      ]
+    },
+    {
+      "id": "centro-de-salud",
+      "categoryId": "salud",
+      "featured": false,
+      "translations": {
+        "es": {
+          "name": "Centro de salud",
+          "description": "Ejemplo de una ficha de atención sanitaria.",
+          "status": "published"
+        },
+        "en": {
+          "name": "Health centre",
+          "description": "Example of a healthcare listing.",
+          "status": "published"
+        }
+      },
+      "audios": []
+    },
+    {
+      "id": "estacion",
+      "categoryId": "transporte",
+      "featured": false,
+      "translations": {
+        "es": {
+          "name": "Estación de tren",
+          "description": "Ejemplo de una ficha de transporte.",
+          "status": "published"
+        }
+      },
+      "audios": []
+    }
+  ]
+}

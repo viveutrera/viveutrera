@@ -1,0 +1,7 @@
+Options -Indexes -ExecCGI
+
+<IfModule mod_authz_core.c>
+  <FilesMatch "(?i)^(?![a-z0-9_-]+\.(?:webp|png|jpe?g|mp3|ogg|m4a|wav|webm)$).*$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
