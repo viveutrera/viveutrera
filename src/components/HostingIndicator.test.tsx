@@ -25,6 +25,14 @@ describe('HostingIndicator', () => {
     });
   });
 
+  it('places the administration link next to the hosting version', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(marker('SW Hosting')));
+    render(<HostingIndicator><a href="/admin">Administración</a></HostingIndicator>);
+    const version = await screen.findByRole('status');
+    await waitFor(() => expect(version.parentElement).toHaveTextContent('v2.0 SW - Administración'));
+    expect(screen.getByRole('link', { name: 'Administración' })).toHaveAttribute('href', '/admin');
+  });
+
   it.each([
     () => Promise.reject(new Error('Offline')),
     () => Promise.resolve(new Response('<html>SPA fallback</html>', { headers: { 'Content-Type': 'text/html' } })),

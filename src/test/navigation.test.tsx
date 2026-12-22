@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PublicTopNav } from '../components/PublicTopNav';
@@ -12,7 +13,7 @@ vi.mock('../routes/authContext', () => ({
   useAuth: () => ({ userEmail: 'admin@example.test', signOut: vi.fn() })
 }));
 vi.mock('../components/blog/BlogFeaturedCard', () => ({ BlogFeaturedCard: () => null }));
-vi.mock('../components/HostingIndicator', () => ({ HostingIndicator: () => null }));
+vi.mock('../components/HostingIndicator', () => ({ HostingIndicator: ({ children }: { children?: ReactNode }) => children ?? null }));
 vi.mock('../components/PwaInstallButton', () => ({ PwaInstallButton: () => null }));
 vi.mock('../components/PushSubscriptionControl', () => ({ PushSubscriptionControl: () => null }));
 

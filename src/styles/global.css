@@ -489,27 +489,8 @@ button, input { font: inherit; }
   opacity: 0.8;
 }
 
-.public-footer-links {
-  display: grid;
-  justify-items: center;
-  gap: 10px 22px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  background: #173a61;
-}
-
-.public-footer-links a {
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.public-footer-links a:hover {
-  color: var(--color-stone);
-}
+.public-footer .hosting-indicator a { text-underline-offset: 0.18em; }
+.public-footer .hosting-indicator a:hover { color: var(--color-stone); }
 
 .public-footer-inner {
   min-height: 58px;
@@ -2941,11 +2922,6 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
   .public-footer {
     padding-top: 16px;
     padding-bottom: 16px;
-  }
-  .public-footer-links {
-    gap: 10px 14px;
-    padding-bottom: 14px;
-    margin-bottom: 14px;
   }
   .public-footer-inner {
     min-height: 48px;

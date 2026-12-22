@@ -22,9 +22,6 @@ export function PublicFooter() {
 
   return (
     <footer className="public-footer" aria-label="Vive Utrera">
-      <nav className="public-footer-links" aria-label="Enlaces del sitio">
-        <Link to="/admin">{content?.footerAdministrationLabel ?? 'Administración'}</Link>
-      </nav>
       <div className="public-footer-install-section">
         <PwaInstallButton language={language} />
         <PushSubscriptionControl language={language} placement="preferences" />
@@ -47,7 +44,9 @@ export function PublicFooter() {
           </div>
         ) : null}
       </div>
-      <HostingIndicator />
+      <HostingIndicator>
+        <Link to="/admin">{content?.footerAdministrationLabel ?? 'Administración'}</Link>
+      </HostingIndicator>
     </footer>
   );
 }

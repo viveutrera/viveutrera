@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { publicPath } from '../lib/routing';
 
-export function HostingIndicator() {
+export function HostingIndicator({ children }: { children?: ReactNode }) {
   const [label, setLabel] = useState('Comprobando alojamiento…');
 
   useEffect(() => {
@@ -54,5 +54,10 @@ export function HostingIndicator() {
     };
   }, []);
 
-  return <p className="hosting-indicator" role="status">{label}</p>;
+  return (
+    <p className="hosting-indicator">
+      <span role="status">{label}</span>
+      {children ? <> - {children}</> : null}
+    </p>
+  );
 }
