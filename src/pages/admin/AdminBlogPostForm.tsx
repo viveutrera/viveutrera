@@ -8,6 +8,7 @@ import { blogError, blogRepository, validateBlogPost } from '../../data/blogRepo
 import type { BlogPost, BlogPostStatus } from '../../domain/blog';
 import { prepareImageUpload } from '../../lib/imageCompression';
 import { mediaUrl } from '../../lib/media';
+import { blogNotificationPath } from '../../lib/routing';
 import { canUseUploadApi, uploadMediaFile } from '../../lib/uploadApi';
 
 const imageAccept = 'image/jpeg,image/png,image/webp';
@@ -110,7 +111,10 @@ function PostForm({ post }: { post?: BlogPost }) {
     <section className="admin-section">
       <div className="admin-title-row">
         <h1>{post ? 'Editar entrada' : 'Nueva entrada'}</h1>
-        <ButtonLink to="/admin/blog" variant="secondary">Volver al blog</ButtonLink>
+        <div className="blog-editor-tools">
+          {post?.status === 'published' ? <ButtonLink to={blogNotificationPath(post.slug)} variant="ghost">Preparar aviso</ButtonLink> : null}
+          <ButtonLink to="/admin/blog" variant="secondary">Volver al blog</ButtonLink>
+        </div>
       </div>
       {error ? <ErrorState title="No se pudo completar la acción" message={error} /> : null}
       <form className="card blog-post-form" onSubmit={(event) => void save(event)}>

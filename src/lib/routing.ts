@@ -2,6 +2,10 @@ const repositoryBase = '/viveutrera';
 
 export const guideCategoriesAnchor = 'tipos-de-elementos';
 
+export function blogNotificationPath(slug: string) {
+  return '/admin/notificaciones?' + new URLSearchParams({ noticia: slug });
+}
+
 export function routerBasename() {
   return window.location.pathname === repositoryBase || window.location.pathname.startsWith(`${repositoryBase}/`)
     ? repositoryBase

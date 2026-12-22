@@ -115,7 +115,7 @@ function appPath(value: unknown, kind: 'destination' | 'asset') {
   const path = field(value, 360, kind);
   if (!path) return null;
   const pathPart = path.split(/[?#]/, 1)[0];
-  const destination = /^\/(?:$|(?:preview|colaboradores|donativos|tours|rutas|guia)(?:\/|$))/;
+  const destination = /^\/(?:$|(?:preview|colaboradores|donativos|tours|rutas|guia|blog)(?:\/|$))/;
   const asset = /^\/(?:brand|media|images)\//;
   if (!/^\/(?!\/)/.test(path) || /[\\\s]/.test(path) || !/^\/[a-zA-Z0-9_.~/-]*$/.test(pathPart) ||
       /(?:^|\/)\.{1,2}(?:\/|$)/.test(pathPart) || !(kind === 'asset' ? asset : destination).test(pathPart)) {

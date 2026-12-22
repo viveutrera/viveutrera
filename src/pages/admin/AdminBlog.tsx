@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States
 import { blogError, blogRepository } from '../../data/blogRepository';
 import type { BlogPostSummary } from '../../domain/blog';
 import { blogDate } from '../../lib/blogContent';
+import { blogNotificationPath } from '../../lib/routing';
 
 export function AdminBlog() {
   const location = useLocation();
@@ -90,6 +91,7 @@ export function AdminBlog() {
                 </div>
                 <div className="blog-editor-tools">
                   <ButtonLink to={`/admin/blog/${post.id}`} variant="secondary">Editar</ButtonLink>
+                  {published ? <ButtonLink to={blogNotificationPath(post.slug)} variant="ghost">Preparar aviso</ButtonLink> : null}
                   <Button type="button" variant="ghost" disabled={busy} onClick={() => void changePost(post.id,
                     published ? 'Entrada pasada a borrador.' : 'Entrada publicada.',
                     () => blogRepository.updateFlags(post.id, { status: published ? 'draft' : 'published' })

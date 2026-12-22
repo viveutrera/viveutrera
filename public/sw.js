@@ -122,7 +122,7 @@ function pushUrl(value, kind = 'destination') {
   if (typeof value !== 'string' || value.length > 360 || !/^\/(?!\/)/.test(value) || /[\\\s]/.test(value)) return null;
   const path = value.split(/[?#]/, 1)[0];
   const routes = kind === 'asset' ? /^\/(?:brand|media|images)\// :
-    /^\/(?:$|(?:preview|colaboradores|donativos|tours|rutas|guia)(?:\/|$))/;
+    /^\/(?:$|(?:preview|colaboradores|donativos|tours|rutas|guia|blog)(?:\/|$))/;
   if (!routes.test(path) || !/^\/[a-zA-Z0-9_.~/-]*$/.test(path) || /(?:^|\/)\.{1,2}(?:\/|$)/.test(path)) return null;
   return new URL(value.slice(1), self.registration.scope).href;
 }

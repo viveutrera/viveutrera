@@ -5,8 +5,14 @@ import { BlogFeaturedCard } from '../components/blog/BlogFeaturedCard';
 import { blogRepository } from '../data/blogRepository';
 import type { BlogPost } from '../domain/blog';
 import { AdminBlog } from '../pages/admin/AdminBlog';
+import { AdminNotifications } from '../pages/admin/AdminNotifications';
 import { BlogPage, BlogPostPage } from '../pages/public/BlogPage';
 import { Route, Routes } from 'react-router-dom';
+
+const invokePush = vi.hoisted(() => vi.fn());
+
+vi.mock('../lib/supabase', () => ({ supabase: { functions: { invoke: invokePush } } }));
+vi.mock('../lib/webPush', () => ({ pushSupport: () => 'unavailable' }));
 
 vi.mock('../data/blogRepository', async (importOriginal) => ({
   ...await importOriginal<typeof import('../data/blogRepository')>(),
@@ -25,6 +31,9 @@ const draft: BlogPost = { ...published, id: 'privada', slug: 'concierto', title:
 
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  invokePush.mockResolvedValue({
+    data: { stats: { total: 0, active: 0, expired: 0, sent: 0 }, history: [], total: 0 }, error: null
+  });
 });
 
 afterEach(() => {
@@ -67,6 +76,36 @@ describe('blog views', () => {
     </Routes></MemoryRouter>);
     expect(await screen.findByRole('heading', { name: 'Publicación no encontrada' })).toBeVisible();
     expect(screen.queryByText(draft.title)).not.toBeInTheDocument();
+  });
+
+  it('prepares an editable notification from a published entry without sending or saving it', async () => {
+    vi.mocked(blogRepository.list).mockResolvedValue([published, draft]);
+    vi.mocked(blogRepository.bySlug).mockResolvedValue(published);
+    render(<MemoryRouter initialEntries={['/admin/blog']}><Routes>
+      <Route path="/admin/blog" element={<AdminBlog />} />
+      <Route path="/admin/notificaciones" element={<AdminNotifications />} />
+    </Routes></MemoryRouter>);
+
+    const list = within(await screen.findByRole('list'));
+    expect(list.getAllByRole('link', { name: 'Preparar aviso' })).toHaveLength(1);
+    fireEvent.click(list.getByRole('link', { name: 'Preparar aviso' }));
+    expect(await screen.findByLabelText('Título')).toHaveValue('Feria de Utrera');
+    expect(screen.getByLabelText('Mensaje')).toHaveValue('Paseo por Utrera Ver guía.');
+    expect(screen.getByLabelText('Destino en la PWA')).toHaveValue('/blog/feria-de-utrera');
+    expect(screen.getByLabelText('Fecha y hora local')).toHaveValue('');
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Noticia de la feria' } });
+    expect(screen.getByLabelText('Mensaje')).toHaveValue('Noticia de la feria');
+    expect(blogRepository.bySlug).toHaveBeenCalledWith(published.slug);
+    expect(invokePush).toHaveBeenCalledExactlyOnceWith('send-push-notification', { body: { action: 'list', page: 0 } });
+  });
+
+  it('leaves the notification blank when the article is no longer published', async () => {
+    vi.mocked(blogRepository.bySlug).mockResolvedValue(null);
+    render(<MemoryRouter initialEntries={['/admin/notificaciones?noticia=concierto']}><AdminNotifications /></MemoryRouter>);
+    expect(await screen.findByText('La noticia ya no está publicada o no existe.')).toBeVisible();
+    expect(screen.getByLabelText('Título')).toHaveValue('');
+    expect(screen.getByLabelText('Destino en la PWA')).toHaveValue('');
+    expect(invokePush).toHaveBeenCalledExactlyOnceWith('send-push-notification', { body: { action: 'list', page: 0 } });
   });
 
   it('filters administration by both featured values, state and title', async () => {

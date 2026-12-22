@@ -60,6 +60,13 @@ describe('Web Push service worker', () => {
     expect(sw.clients.openWindow).not.toHaveBeenCalled();
   });
 
+  it('opens the individual blog post when the reader taps its notification', async () => {
+    const sw = worker();
+    sw.clients.matchAll.mockResolvedValueOnce([]);
+    await sw.fire('notificationclick', { notification: { close: vi.fn(), data: { url: '/blog/feria-de-utrera' } } });
+    expect(sw.clients.openWindow).toHaveBeenCalledWith('https://viveutrera.es/blog/feria-de-utrera');
+  });
+
   it.each(['https://otro.example/', '//otro.example/', '/guia/../admin', '/guia/%2e%2e/admin', '/acogida/'])(
     'opens the public homepage for a disallowed destination %s',
     async (url) => {

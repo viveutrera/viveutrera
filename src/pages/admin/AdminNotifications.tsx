@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { LoadingState } from '../../components/ui/States';
+import { blogRepository } from '../../data/blogRepository';
+import { blogExcerpt } from '../../lib/blogContent';
 import { publicPath } from '../../lib/routing';
 import { supabase } from '../../lib/supabase';
 import { activatePush, pushSupport } from '../../lib/webPush';
@@ -48,6 +52,8 @@ const statuses: Record<Status, string> = {
   partial: 'Parcial', failed: 'Sin envíos aceptados', cancelled: 'Cancelado'
 };
 
+const maxTitleLength = 100;
+
 function blank(): Form {
   return { id: crypto.randomUUID(), title: '', body: '', url: '', image: '', icon: null, actions: [], target: null, date: '' };
 }
@@ -81,7 +87,15 @@ function assetPreview(value: string | null) {
 }
 
 export function AdminNotifications() {
+  const { key, search } = useLocation();
+  const blogSlug = new URLSearchParams(search).get('noticia');
+  return <NotificationEditor key={blogSlug ? key : 'default'} blogSlug={blogSlug} />;
+}
+
+function NotificationEditor({ blogSlug }: { blogSlug: string | null }) {
   const [form, setForm] = useState(blank);
+  const [preparing, setPreparing] = useState(Boolean(blogSlug));
+  const [sourceError, setSourceError] = useState('');
   const [dashboard, setDashboard] = useState<Dashboard>();
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -123,6 +137,32 @@ export function AdminNotifications() {
     void update().catch(() => undefined);
     return () => { mounted = false; };
   }, []);
+
+  useEffect(() => {
+    if (!blogSlug || !supabase) return;
+    let active = true;
+    blogRepository.bySlug(blogSlug).then((post) => {
+      if (!active) return;
+      if (!post) {
+        setSourceError('La noticia ya no está publicada o no existe.');
+        return;
+      }
+      const title = post.title.replace(/\s+/gu, ' ').trim();
+      const clipped = title.slice(0, maxTitleLength - 1).replace(/[\uD800-\uDBFF]$/u, '').trimEnd();
+      setForm((current) => ({
+        ...current,
+        title: title.length > maxTitleLength ? clipped + '…' : title,
+        body: blogExcerpt(post.content),
+        url: '/blog/' + post.slug
+      }));
+      setNotice('Aviso preparado para revisar.');
+    }).catch(() => {
+      if (active) setSourceError('No se pudo cargar la noticia para preparar el aviso.');
+    }).finally(() => {
+      if (active) setPreparing(false);
+    });
+    return () => { active = false; };
+  }, [blogSlug]);
 
   function change<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -203,6 +243,8 @@ export function AdminNotifications() {
 
   if (!supabase) return <section><h1>Notificaciones</h1><p>Configura Supabase para gestionar avisos.</p></section>;
 
+  if (preparing) return <LoadingState label="Preparando aviso de la noticia" />;
+
   const stats = dashboard?.stats;
   const image = assetPreview(form.image);
   const icon = assetPreview(form.icon) ?? publicPath('brand/pwa-icon-192.png');
@@ -216,13 +258,14 @@ export function AdminNotifications() {
         <div><dt>Caducadas</dt><dd>{stats.expired}</dd></div>
         <div><dt>Avisos con envíos aceptados</dt><dd>{stats.sent}</dd></div>
       </dl> : null}
+      {sourceError ? <p role="alert">{sourceError}</p> : null}
       {error ? <p role="alert">{error}</p> : null}
       {notice ? <p role="status">{notice}</p> : null}
 
       <div className="push-editor">
         <form ref={editor} className="push-fields" onSubmit={(event) => { event.preventDefault(); void submit('draft'); }}>
           <h2>Redactar aviso</h2>
-          <label className="form-field">Título<input required maxLength={100} value={form.title} onChange={(event) => change('title', event.target.value)} /></label>
+          <label className="form-field">Título<input required maxLength={maxTitleLength} value={form.title} onChange={(event) => change('title', event.target.value)} /></label>
           <label className="form-field">Mensaje<textarea required maxLength={320} value={form.body} onChange={(event) => change('body', event.target.value)} /></label>
           <label className="form-field">Destino en la PWA<input placeholder="/rutas/es" maxLength={360} value={form.url} onChange={(event) => change('url', event.target.value)} /></label>
           <label className="form-field">Imagen opcional<input placeholder="/media/avisos/imagen.jpg" maxLength={360} value={form.image} onChange={(event) => change('image', event.target.value)} /></label>
