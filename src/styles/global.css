@@ -2913,6 +2913,11 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
     flex-basis: 28px;
   }
   .landing-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-community-section .landing-quick-links {
+    grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1.25fr) minmax(max-content, 1fr);
+    gap: 4px;
+  }
+  .landing-community-section .landing-quick-links a { padding-inline: 1px; }
   .blog-card-featured:has(> img) { grid-template-columns: 1fr; }
   .guide-header { padding: 20px; }
   .guide-actions { grid-template-columns: minmax(0, 1fr) auto; }
