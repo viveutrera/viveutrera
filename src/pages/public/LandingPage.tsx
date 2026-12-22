@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ExternalLink, Headphones, HandCoins, Handshake, HeartHandshake, Landmark, Map, Newspaper, Users } from 'lucide-react';
+import { ArrowRight, ExternalLink, HandCoins, Handshake, HeartHandshake, Map, Newspaper, Users } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -14,13 +14,8 @@ import type { Collaborator, ElementType, Language, LanguageCode, SiteContent } f
 import { t } from '../../i18n/ui';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../../lib/language';
 import { mediaUrl } from '../../lib/media';
-import { guideCategoriesAnchor, publicPath } from '../../lib/routing';
+import { associationAboutPath, guideCategoriesAnchor, publicPath } from '../../lib/routing';
 import { setSeo } from '../../lib/seo';
-
-const quickLinks = [
-  { label: 'VU-Acoge', icon: HeartHandshake },
-  { label: 'Asociación', icon: Users }
-];
 
 const communityLinks = [
   { to: '/donativos', label: 'Donativos', icon: HandCoins },
@@ -145,13 +140,14 @@ export function LandingPage() {
               <Newspaper size={24} aria-hidden="true" />
               <span>Noticias</span>
             </Link>
-            {quickLinks.map(({ label, icon: Icon }) => (
-              <a key={label} href="https://viveutrera.es">
-                <Icon size={24} aria-hidden="true" />
-                <span>{label}</span>
-              </a>
-            ))}
-          </nav>
+            <a href="https://viveutrera.es">
+              <HeartHandshake size={24} aria-hidden="true" />
+              <span>VU-Acoge</span>
+            </a>
+            <Link to={associationAboutPath}>
+              <Users size={24} aria-hidden="true" />
+              <span>Asociación</span>
+            </Link>          </nav>
         </div>
 
         <BlogFeaturedCard />
@@ -181,32 +177,6 @@ export function LandingPage() {
               <p>{t(landingLanguage, 'routesCardText')}</p>
               <ButtonLink to="/rutas">{t(landingLanguage, 'viewRoutes')}</ButtonLink>
             </Card>
-          </div>
-        </section>
-
-        <section className="section feature-section" aria-label="Funciones principales">
-          <div className="feature-strip">
-            <article>
-              <span className="feature-icon"><Headphones size={34} /></span>
-              <div>
-                <h2>AUDIOGUÍAS</h2>
-                <p>Recorridos con relatos sonoros para escuchar a tu ritmo.</p>
-              </div>
-            </article>
-            <article>
-              <span className="feature-icon"><Landmark size={34} /></span>
-              <div>
-                <h2>HISTORIA</h2>
-                <p>Un viaje riguroso por los siglos de huella cultural.</p>
-              </div>
-            </article>
-            <article>
-              <span className="feature-icon"><CalendarDays size={34} /></span>
-              <div>
-                <h2>FIESTAS Y TRADICIONES</h2>
-                <p>Mantente al día con nuestras tradiciones más arraigadas.</p>
-              </div>
-            </article>
           </div>
         </section>
 

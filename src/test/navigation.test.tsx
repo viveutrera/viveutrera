@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PublicTopNav } from '../components/PublicTopNav';
 import { AdminLayout } from '../layouts/AdminLayout';
+import { AboutPage } from '../pages/public/AboutPage';
 import { GuidePage } from '../pages/public/GuidePage';
 import { LandingPage } from '../pages/public/LandingPage';
 import { MemberLogin } from '../pages/public/MemberLogin';
@@ -84,7 +85,7 @@ describe('Vive Utrera navigation', () => {
     ]);
     const quickLinks = within(screen.getByRole('navigation', { name: 'Accesos rápidos' })).getAllByRole('link');
     expect(quickLinks.map((link) => link.textContent)).toEqual(['Noticias', 'VU-Acoge', 'Asociación']);
-    expect(quickLinks.map((link) => link.getAttribute('href'))).toEqual(['/blog', 'https://viveutrera.es', 'https://viveutrera.es']);
+    expect(quickLinks.map((link) => link.getAttribute('href'))).toEqual(['/blog', 'https://viveutrera.es', '/quienes-somos']);
     const community = within(screen.getByRole('navigation', { name: 'Donativos, colaboradores y anfitriones' }));
     expect(community.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/donativos', '/colaboradores', '/host/login']);
     const footer = within(screen.getByRole('contentinfo'));
@@ -116,6 +117,24 @@ describe('Vive Utrera navigation', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
   });
 
+  it('moves the guide highlights to the association page linked from the landing', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    render(<MemoryRouter initialEntries={['/preview']}><Routes>
+      <Route path="/preview" element={<LandingPage />} />
+      <Route path="/quienes-somos" element={<AboutPage />} />
+    </Routes></MemoryRouter>);
+
+    const quickLinks = within(await screen.findByRole('navigation', { name: 'Accesos rápidos' }));
+    expect(screen.queryByRole('heading', { name: 'Audioguías' })).not.toBeInTheDocument();
+    fireEvent.click(quickLinks.getByRole('link', { name: 'Asociación' }));
+    expect(await screen.findByRole('heading', { name: 'Quiénes somos', level: 1 })).toBeVisible();
+    for (const title of ['Audioguías', 'Historia', 'Fiestas y tradiciones']) {
+      expect(screen.getByRole('heading', { name: title, level: 3 })).toBeVisible();
+    }
+    expect(screen.getByRole('link', { name: 'Explorar la guía' })).toHaveAttribute('href', '/preview#tipos-de-elementos');
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+
   it('opens the public menus and reaches the inactive Socios login', () => {
     render(
       <MemoryRouter initialEntries={['/preview']}>
@@ -132,7 +151,7 @@ describe('Vive Utrera navigation', () => {
     ]);
     fireEvent.click(menu.getByRole('button', { name: 'Asociación' }));
     expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Quiénes somos', '/preview'], ['Socios', '/socios'], ['Donativos', '/donativos'], ['Colaboradores', '/colaboradores']
+      ['Quiénes somos', '/quienes-somos'], ['Socios', '/socios'], ['Donativos', '/donativos'], ['Colaboradores', '/colaboradores']
     ]);
     fireEvent.click(menu.getByRole('link', { name: 'Socios' }));
     expect(screen.getByRole('region', { name: 'Acceso a Socios' })).toBeVisible();

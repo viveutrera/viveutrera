@@ -6,7 +6,7 @@ import type { GuideRoute, Language, LanguageCode } from '../domain/types';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../lib/language';
 import { clearParticipantTourSession, getParticipantTourSession, subscribeTourSessionChange, type ParticipantTourSession } from '../lib/tourSession';
 import { exitRoute, getActiveRouteSession, subscribeRouteSessionChange, type ActiveRouteSession } from '../lib/routeSession';
-import { guideStartPath, publicPath } from '../lib/routing';
+import { associationAboutPath, guideStartPath, publicPath } from '../lib/routing';
 import { PublicUserMenu } from './PublicUserMenu';
 
 interface PublicTopNavProps {
@@ -117,7 +117,7 @@ export function PublicTopNav({ current, languages, pathForLanguage, onLanguageSe
             Asociación <ChevronDown size={16} aria-hidden="true" />
           </button>
           <div id="public-association-submenu" className={openMenu === 'association' ? 'public-nav-submenu open' : 'public-nav-submenu'} hidden={openMenu !== 'association'}>
-            <Link to="/preview" onClick={closeMenus}>Quiénes somos</Link>
+            <Link to={associationAboutPath} onClick={closeMenus}>Quiénes somos</Link>
             <Link to="/socios" onClick={closeMenus}>Socios</Link>
             <Link to="/donativos" onClick={closeMenus}>Donativos</Link>
             <Link to="/colaboradores" onClick={closeMenus}>Colaboradores</Link>

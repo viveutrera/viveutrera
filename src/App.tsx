@@ -23,6 +23,8 @@ import { AdminRoutes } from './pages/admin/AdminRoutes';
 import { AdminSettings } from './pages/admin/AdminSettings';
 import { HostDashboard } from './pages/host/HostDashboard';
 import { HostLogin } from './pages/host/HostLogin';
+import { associationAboutPath } from './lib/routing';
+import { AboutPage } from './pages/public/AboutPage';
 import { BlogPage, BlogPostPage } from './pages/public/BlogPage';
 import { ComingSoonPage } from './pages/public/ComingSoonPage';
 import { CollaboratorsPage } from './pages/public/CollaboratorsPage';
@@ -45,6 +47,7 @@ export function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<ComingSoonPage />} />
         <Route path="/preview" element={<LandingPage />} />
+        <Route path={associationAboutPath} element={<AboutPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/colaboradores" element={<CollaboratorsPage />} />
