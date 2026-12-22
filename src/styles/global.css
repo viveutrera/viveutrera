@@ -1048,6 +1048,60 @@ p { line-height: 1.65; }
 .landing-type-card:hover,
 .landing-quick-links a:hover { background: var(--color-stone); }
 
+.section.blog-featured-section { padding-block: 20px 0; }
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 18px;
+}
+.blog-card {
+  display: grid;
+  align-content: start;
+  padding: 0;
+  overflow: hidden;
+}
+.blog-card > img, .blog-article > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.blog-card-content { padding: clamp(16px, 3vw, 24px); overflow-wrap: anywhere; }
+.blog-card-content p { margin: 0 0 16px; }
+.blog-card-featured:has(> img) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; }
+.blog-feature-label { display: block; margin-bottom: 6px; color: var(--color-muted); font-weight: 700; }
+.blog-more { margin-top: 20px; }
+.blog-article { max-width: 760px; margin: 24px auto 0; overflow-wrap: anywhere; }
+.blog-article time { display: block; color: var(--color-muted); margin-bottom: 16px; }
+.blog-article > img { border-radius: 8px; }
+.blog-prose { margin-top: 24px; }
+.blog-prose a { color: var(--color-primary); text-decoration: underline; }
+
+.blog-admin-filters .form-field { flex: 1 1 160px; }
+.blog-admin-posts { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.blog-admin-post {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.blog-admin-post h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+.blog-admin-post p { margin: 0; color: var(--color-muted); }
+.blog-post-form, .blog-editor, .blog-image-field { display: grid; align-items: start; gap: 12px; }
+.blog-image-field { justify-items: start; }
+.blog-image-field img { width: min(320px, 100%); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.blog-editor-tools, .blog-feature-checkbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.blog-editor-tools [aria-pressed="true"] { background: var(--color-stone); }
+.blog-editor-link { display: grid; gap: 8px; }
+.blog-editor-content .tiptap {
+  min-height: 220px;
+  padding: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.blog-editor-content .tiptap p:first-child { margin-top: 0; }
+
 .tours-section {
   padding-top: 24px;
 }
@@ -2877,6 +2931,7 @@ code { white-space: pre-wrap; word-break: break-word; color: var(--color-primary
     flex-basis: 28px;
   }
   .landing-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blog-card-featured:has(> img) { grid-template-columns: 1fr; }
   .guide-header { padding: 20px; }
   .guide-actions { grid-template-columns: minmax(0, 1fr) auto; }
   .guide-actions .button:first-child { justify-self: start; }

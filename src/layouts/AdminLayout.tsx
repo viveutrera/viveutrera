@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, ExternalLink, HeartHandshake, Image, LogOut, Map, Settings, Languages, Landmark, Users, LayoutDashboard } from 'lucide-react';
+import { Bell, BookOpen, ChevronDown, ExternalLink, HeartHandshake, Image, LogOut, Map, Settings, Languages, Landmark, Users, LayoutDashboard } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
@@ -15,6 +15,7 @@ const links = [
   { to: '/admin/tipos', label: 'Tipos', icon: Landmark },
   { to: '/admin/elementos', label: 'Elementos', icon: Landmark },
   { to: '/admin/rutas', label: 'Rutas', icon: Map },
+  { to: '/admin/blog', label: 'Blog', icon: BookOpen },
   { to: '/admin/colaboradores', label: 'Colaboradores', icon: Users },
   { to: '/admin/colaboradores-pagina', label: 'Textos colaboradores', icon: Users },
   { to: '/admin/anfitriones', label: 'Anfitriones', icon: Users }

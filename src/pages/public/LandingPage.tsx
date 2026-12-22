@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, ExternalLink, Headphones, HeartHandshake, Lan
 import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { BlogFeaturedCard } from '../../components/blog/BlogFeaturedCard';
 import { GuideHeader } from '../../components/GuideHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 import { PublicTopNav } from '../../components/PublicTopNav';
@@ -17,7 +18,6 @@ import { guideCategoriesAnchor, publicPath } from '../../lib/routing';
 import { setSeo } from '../../lib/seo';
 
 const quickLinks = [
-  { label: 'Noticias', icon: Newspaper },
   { label: 'Ayuda', icon: HeartHandshake },
   { label: 'Asociación', icon: Users }
 ];
@@ -135,6 +135,10 @@ export function LandingPage() {
           ) : null}
 
           <nav className="card landing-quick-links" aria-label={t(landingLanguage, 'quickLinks')}>
+            <Link to="/blog">
+              <Newspaper size={24} aria-hidden="true" />
+              <span>Noticias</span>
+            </Link>
             {quickLinks.map(({ label, icon: Icon }) => (
               <a key={label} href="https://viveutrera.es">
                 <Icon size={24} aria-hidden="true" />
@@ -143,6 +147,8 @@ export function LandingPage() {
             ))}
           </nav>
         </div>
+
+        <BlogFeaturedCard />
 
         <section className="section tours-section" aria-label={t(landingLanguage, 'tours')}>
           <div className="tour-action-grid">

@@ -8,6 +8,7 @@ import { LandingPage } from '../pages/public/LandingPage';
 vi.mock('../routes/authContext', () => ({
   useAuth: () => ({ userEmail: 'admin@example.test', signOut: vi.fn() })
 }));
+vi.mock('../components/blog/BlogFeaturedCard', () => ({ BlogFeaturedCard: () => null }));
 vi.mock('../components/PublicFooter', () => ({ PublicFooter: () => null }));
 vi.mock('../components/PublicTopNav', () => ({ PublicTopNav: () => null }));
 vi.mock('../components/PushSubscriptionControl', () => ({ PushSubscriptionControl: () => null }));
@@ -80,7 +81,7 @@ describe('Vive Utrera navigation', () => {
     ]);
     const quickLinks = within(screen.getByRole('navigation', { name: 'Accesos rápidos' })).getAllByRole('link');
     expect(quickLinks.map((link) => link.textContent)).toEqual(['Noticias', 'Ayuda', 'Asociación']);
-    quickLinks.forEach((link) => expect(link).toHaveAttribute('href', 'https://viveutrera.es'));
+    expect(quickLinks.map((link) => link.getAttribute('href'))).toEqual(['/blog', 'https://viveutrera.es', 'https://viveutrera.es']);
 
     fireEvent.click(cards.getByRole('link', { name: /Monumentos/ }));
     expect(await screen.findByRole('heading', { name: 'Monumentos', level: 1 })).toBeVisible();

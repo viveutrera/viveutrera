@@ -1,0 +1,88 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BlogFeaturedCard } from '../components/blog/BlogFeaturedCard';
+import { blogRepository } from '../data/blogRepository';
+import type { BlogPost } from '../domain/blog';
+import { AdminBlog } from '../pages/admin/AdminBlog';
+import { BlogPage, BlogPostPage } from '../pages/public/BlogPage';
+import { Route, Routes } from 'react-router-dom';
+
+vi.mock('../data/blogRepository', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../data/blogRepository')>(),
+  blogRepository: { featured: vi.fn(), page: vi.fn(), bySlug: vi.fn(), list: vi.fn() }
+}));
+vi.mock('../components/PublicFooter', () => ({ PublicFooter: () => null }));
+vi.mock('../components/PublicTopNav', () => ({ PublicTopNav: () => null }));
+vi.mock('../data/repositories', () => ({ guideRepository: { getLanguages: async () => [] } }));
+
+const published: BlogPost = {
+  id: 'publica', slug: 'feria-de-utrera', title: 'Feria de Utrera', status: 'published', featured: true,
+  content: '<p><strong>Paseo</strong> por <em>Utrera</em> <a href="https://viveutrera.es/preview">Ver guía</a>.</p>',
+  image_path: null, created_at: '2026-12-17T10:00:00Z', updated_at: '2026-12-18T10:00:00Z', published_at: '2026-12-18T10:00:00Z'
+};
+const draft: BlogPost = { ...published, id: 'privada', slug: 'concierto', title: 'Concierto', status: 'draft', featured: false, published_at: null };
+
+beforeEach(() => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+describe('blog views', () => {
+  it('links the featured publication and hides the card if the query returns none', async () => {
+    vi.mocked(blogRepository.featured).mockResolvedValueOnce(published).mockResolvedValueOnce(null);
+    const first = render(<MemoryRouter><BlogFeaturedCard /></MemoryRouter>);
+    expect(await screen.findByRole('link', { name: 'Leer «Feria de Utrera»' })).toHaveAttribute('href', '/blog/feria-de-utrera');
+    expect(screen.getByText('Paseo por Utrera Ver guía.')).toBeVisible();
+    first.unmount();
+    const empty = render(<MemoryRouter><BlogFeaturedCard /></MemoryRouter>);
+    await vi.waitFor(() => expect(blogRepository.featured).toHaveBeenCalledTimes(2));
+    expect(empty.container).toBeEmptyDOMElement();
+  });
+
+  it('opens the public detail with rich formatting and treats absent or draft slugs alike', async () => {
+    vi.mocked(blogRepository.page).mockResolvedValue({ posts: [published], hasMore: false });
+    vi.mocked(blogRepository.bySlug).mockImplementation(async (slug) => slug === published.slug ? published : null);
+    const first = render(
+      <MemoryRouter initialEntries={['/blog']}>
+        <Routes>
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    fireEvent.click(await screen.findByRole('link', { name: 'Leer «Feria de Utrera»' }));
+    expect(await screen.findByRole('heading', { name: published.title, level: 1 })).toBeVisible();
+    expect(screen.getByText('Paseo', { selector: 'strong' })).toBeVisible();
+    expect(screen.getByText('Utrera', { selector: 'em' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ver guía' })).toHaveAttribute('href', 'https://viveutrera.es/preview');
+    first.unmount();
+    render(<MemoryRouter initialEntries={['/blog/concierto']}><Routes>
+      <Route path="/blog/:slug" element={<BlogPostPage />} />
+    </Routes></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'Publicación no encontrada' })).toBeVisible();
+    expect(screen.queryByText(draft.title)).not.toBeInTheDocument();
+  });
+
+  it('filters administration by both featured values, state and title', async () => {
+    vi.mocked(blogRepository.list).mockResolvedValue([published, draft]);
+    render(<MemoryRouter><AdminBlog /></MemoryRouter>);
+    const list = within(await screen.findByRole('list'));
+    expect(list.getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText('Destacada'), { target: { value: 'no' } });
+    expect(list.getByRole('heading', { name: draft.title })).toBeVisible();
+    expect(list.queryByRole('heading', { name: published.title })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Destacada'), { target: { value: 'yes' } });
+    expect(list.getByRole('heading', { name: published.title })).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Destacada'), { target: { value: 'all' } });
+    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'draft' } });
+    expect(list.getByRole('heading', { name: draft.title })).toBeVisible();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar por título' }), { target: { value: 'Feria' } });
+    expect(screen.getByRole('heading', { name: 'Sin entradas' })).toBeVisible();
+  });
+});

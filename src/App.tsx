@@ -1,8 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { LoadingState } from './components/ui/States';
 import { AdminLayout } from './layouts/AdminLayout';
 import { AdminCollaboratorEdit } from './pages/admin/AdminCollaboratorEdit';
 import { AdminCollaboratorPageSettings } from './pages/admin/AdminCollaboratorPageSettings';
 import { PublicLayout } from './layouts/PublicLayout';
+import { AdminBlog } from './pages/admin/AdminBlog';
 import { AdminCollaborators } from './pages/admin/AdminCollaborators';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminDonations } from './pages/admin/AdminDonations';
@@ -20,6 +23,7 @@ import { AdminRoutes } from './pages/admin/AdminRoutes';
 import { AdminSettings } from './pages/admin/AdminSettings';
 import { HostDashboard } from './pages/host/HostDashboard';
 import { HostLogin } from './pages/host/HostLogin';
+import { BlogPage, BlogPostPage } from './pages/public/BlogPage';
 import { ComingSoonPage } from './pages/public/ComingSoonPage';
 import { CollaboratorsPage } from './pages/public/CollaboratorsPage';
 import { DonationPage } from './pages/public/DonationPage';
@@ -32,12 +36,16 @@ import { RoutesPage } from './pages/public/RoutesPage';
 import { RouteDetailPage } from './pages/public/RouteDetailPage';
 import { RequireAuth } from './routes/RequireAuth';
 
+const AdminBlogPostForm = lazy(() => import('./pages/admin/AdminBlogPostForm').then((module) => ({ default: module.AdminBlogPostForm })));
+
 export function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<ComingSoonPage />} />
         <Route path="/preview" element={<LandingPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/colaboradores" element={<CollaboratorsPage />} />
         <Route path="/donativos" element={<DonationPage />} />
         <Route path="/tours" element={<ToursPage />} />
@@ -61,6 +69,9 @@ export function App() {
         <Route path="panel" element={<AdminDashboard />} />
         <Route path="configuracion" element={<AdminSettings />} />
         <Route path="donativos" element={<AdminDonations />} />
+        <Route path="blog" element={<AdminBlog />} />
+        <Route path="blog/nueva" element={<Suspense fallback={<LoadingState />}><AdminBlogPostForm key="new" /></Suspense>} />
+        <Route path="blog/:id" element={<Suspense fallback={<LoadingState />}><AdminBlogPostForm key="edit" /></Suspense>} />
         <Route path="idiomas" element={<AdminLanguages />} />
         <Route path="idiomas/:id" element={<AdminLanguageEdit />} />
         <Route path="tipos" element={<AdminElementTypes />} />
