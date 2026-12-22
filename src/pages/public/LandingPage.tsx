@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ExternalLink, Headphones, HeartHandshake, Landmark, Map, Newspaper, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, ExternalLink, Headphones, HandCoins, Handshake, HeartHandshake, Landmark, Map, Newspaper, Users } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -18,12 +18,18 @@ import { guideCategoriesAnchor, publicPath } from '../../lib/routing';
 import { setSeo } from '../../lib/seo';
 
 const quickLinks = [
-  { label: 'Ayuda', icon: HeartHandshake },
+  { label: 'VU-Acoge', icon: HeartHandshake },
   { label: 'Asociación', icon: Users }
 ];
 
+const communityLinks = [
+  { to: '/donativos', label: 'Donativos', icon: HandCoins },
+  { to: '/colaboradores', label: 'Colaboradores', icon: Handshake },
+  { to: '/host/login', label: 'Anfitriones', icon: Users }
+];
+
 export function LandingPage() {
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
   const guideHeading = useRef<HTMLHeadingElement>(null);
   const [languages, setLanguages] = useState<Language[]>([]);
   const [types, setTypes] = useState<ElementType[]>([]);
@@ -68,7 +74,7 @@ export function LandingPage() {
     if (!categoriesReady || hash !== '#' + guideCategoriesAnchor) return;
     guideHeading.current?.focus({ preventScroll: true });
     guideHeading.current?.scrollIntoView({ block: 'start' });
-  }, [categoriesReady, hash]);
+  }, [categoriesReady, hash, key]);
 
   function changeLandingLanguage(language: LanguageCode) {
     setLandingLanguage(language);
@@ -149,6 +155,17 @@ export function LandingPage() {
         </div>
 
         <BlogFeaturedCard />
+
+        <div className="section landing-community-section">
+          <nav className="card landing-quick-links" aria-label="Donativos, colaboradores y anfitriones">
+            {communityLinks.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to}>
+                <Icon size={24} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
 
         <section className="section tours-section" aria-label={t(landingLanguage, 'tours')}>
           <div className="tour-action-grid">

@@ -23,26 +23,17 @@ export function PublicFooter() {
   return (
     <footer className="public-footer" aria-label="Vive Utrera">
       <nav className="public-footer-links" aria-label="Enlaces del sitio">
-        <div className="public-footer-links-featured">
-          <Link to="/donativos">{content?.footerDonationsLabel ?? 'Donativos'}</Link>
-          <Link to="/colaboradores">{content?.footerCollaboratorsLabel ?? 'Colaboradores'}</Link>
-        </div>
-        <div className="public-footer-links-secondary">
-          <Link to="/preview">{content?.footerHomeLabel ?? 'Inicio'}</Link>
-          <Link to={`/guia/${language}`}>{content?.footerGuideLabel ?? 'Guía'}</Link>
-          <Link to="/admin">{content?.footerAdministrationLabel ?? 'Administración'}</Link>
-          <Link to="/host/login">{content?.footerHostsLabel ?? 'Anfitriones'}</Link>
-        </div>
+        <Link to="/admin">{content?.footerAdministrationLabel ?? 'Administración'}</Link>
       </nav>
       <div className="public-footer-install-section">
         <PwaInstallButton language={language} />
         <PushSubscriptionControl language={language} placement="preferences" />
       </div>
       <div className="public-footer-inner">
-        <a className="public-footer-brand" href={publicPath('preview')} aria-label="Ir al inicio de la guia">
+        <div className="public-footer-brand">
           <img src={publicPath('brand/logo-monocromo-blanco.png')} alt="" aria-hidden="true" />
           <span className="public-footer-wordmark"><span>VIVE</span><strong>UTRERA</strong></span>
-        </a>
+        </div>
         <div className="public-footer-contact">
           {contact?.address ? <span><MapPin size={16} aria-hidden="true" />{contact.address}</span> : null}
           {contact?.phone ? <a href={`tel:${contact.phone}`}><Phone size={16} aria-hidden="true" />{contact.phone}</a> : null}

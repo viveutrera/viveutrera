@@ -1,16 +1,18 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PublicTopNav } from '../components/PublicTopNav';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { GuidePage } from '../pages/public/GuidePage';
 import { LandingPage } from '../pages/public/LandingPage';
+import { MemberLogin } from '../pages/public/MemberLogin';
 
 vi.mock('../routes/authContext', () => ({
   useAuth: () => ({ userEmail: 'admin@example.test', signOut: vi.fn() })
 }));
 vi.mock('../components/blog/BlogFeaturedCard', () => ({ BlogFeaturedCard: () => null }));
-vi.mock('../components/PublicFooter', () => ({ PublicFooter: () => null }));
-vi.mock('../components/PublicTopNav', () => ({ PublicTopNav: () => null }));
+vi.mock('../components/HostingIndicator', () => ({ HostingIndicator: () => null }));
+vi.mock('../components/PwaInstallButton', () => ({ PwaInstallButton: () => null }));
 vi.mock('../components/PushSubscriptionControl', () => ({ PushSubscriptionControl: () => null }));
 
 vi.mock('../data/repositories', async () => {
@@ -19,6 +21,7 @@ vi.mock('../data/repositories', async () => {
     guideRepository: {
       getLanguages: async () => languages,
       getCollaborators: async () => [],
+      getContactContent: async () => ({}),
       getSiteContent: async (language: keyof typeof siteContent) => siteContent[language],
       getElementTypes: async () => [
         ...elementTypes,
@@ -80,8 +83,12 @@ describe('Vive Utrera navigation', () => {
       '/guia/es?tipo=parks', '/guia/es?tipo=markets', '/guia/es?tipo=people'
     ]);
     const quickLinks = within(screen.getByRole('navigation', { name: 'Accesos rápidos' })).getAllByRole('link');
-    expect(quickLinks.map((link) => link.textContent)).toEqual(['Noticias', 'Ayuda', 'Asociación']);
+    expect(quickLinks.map((link) => link.textContent)).toEqual(['Noticias', 'VU-Acoge', 'Asociación']);
     expect(quickLinks.map((link) => link.getAttribute('href'))).toEqual(['/blog', 'https://viveutrera.es', 'https://viveutrera.es']);
+    const community = within(screen.getByRole('navigation', { name: 'Donativos, colaboradores y anfitriones' }));
+    expect(community.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/donativos', '/colaboradores', '/host/login']);
+    const footer = within(screen.getByRole('contentinfo'));
+    expect(footer.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/admin']);
 
     fireEvent.click(cards.getByRole('link', { name: /Monumentos/ }));
     expect(await screen.findByRole('heading', { name: 'Monumentos', level: 1 })).toBeVisible();
@@ -107,6 +114,39 @@ describe('Vive Utrera navigation', () => {
     const guideHeading = await screen.findByRole('heading', { name: 'Guía', level: 2 });
     expect(guideHeading).toHaveFocus();
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+  });
+
+  it('opens the public menus and reaches the inactive Socios login', () => {
+    render(
+      <MemoryRouter initialEntries={['/preview']}>
+        <Routes>
+          <Route path="/preview" element={<PublicTopNav current="es" languages={[]} />} />
+          <Route path="/socios" element={<MemberLogin />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const menu = within(screen.getByRole('navigation', { name: 'Menu principal' }));
+    fireEvent.click(menu.getByRole('button', { name: 'Guía' }));
+    expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Inicio', '/preview#tipos-de-elementos'], ['Tours', '/tours/es'], ['Rutas', '/rutas/es'], ['Anfitriones', '/host/login']
+    ]);
+    fireEvent.click(menu.getByRole('button', { name: 'Asociación' }));
+    expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Quiénes somos', '/preview'], ['Socios', '/socios'], ['Donativos', '/donativos'], ['Colaboradores', '/colaboradores']
+    ]);
+    fireEvent.click(menu.getByRole('link', { name: 'Socios' }));
+    expect(screen.getByRole('region', { name: 'Acceso a Socios' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Correo' })).toBeDisabled();
+    expect(screen.getByLabelText('Contraseña')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Entrar como socio' })).toBeDisabled();
+  });
+
+  it('places Blog and Notificaciones together under the open Noticias menu', () => {
+    render(<MemoryRouter initialEntries={['/admin/notificaciones']}><AdminLayout /></MemoryRouter>);
+    const news = screen.getByText('Noticias').closest('details');
+    expect(news).toHaveAttribute('open');
+    expect(within(news!).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/admin/blog', '/admin/notificaciones']);
+    expect(screen.getByRole('link', { name: 'Notificaciones' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('shows the temporary Admin Ayuda message after the Anfitriones menu item', () => {

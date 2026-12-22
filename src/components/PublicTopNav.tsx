@@ -6,7 +6,7 @@ import type { GuideRoute, Language, LanguageCode } from '../domain/types';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../lib/language';
 import { clearParticipantTourSession, getParticipantTourSession, subscribeTourSessionChange, type ParticipantTourSession } from '../lib/tourSession';
 import { exitRoute, getActiveRouteSession, subscribeRouteSessionChange, type ActiveRouteSession } from '../lib/routeSession';
-import { publicPath } from '../lib/routing';
+import { guideStartPath, publicPath } from '../lib/routing';
 import { PublicUserMenu } from './PublicUserMenu';
 
 interface PublicTopNavProps {
@@ -19,7 +19,7 @@ interface PublicTopNavProps {
 export function PublicTopNav({ current, languages, pathForLanguage, onLanguageSelect }: PublicTopNavProps) {
   const navigate = useNavigate();
   const [isMobileOpen, setMobileOpen] = useState(false);
-  const [openMenu, setOpenMenu] = useState<string>();
+  const [openMenu, setOpenMenu] = useState<'guide' | 'association' | 'languages'>();
   const [tourSession, setTourSession] = useState<ParticipantTourSession | undefined>(() => getParticipantTourSession());
   const [routeSession, setRouteSession] = useState<ActiveRouteSession | undefined>(() => getActiveRouteSession());
   const [routes, setRoutes] = useState<GuideRoute[]>([]);
@@ -42,6 +42,10 @@ export function PublicTopNav({ current, languages, pathForLanguage, onLanguageSe
   function closeMenus() {
     setOpenMenu(undefined);
     setMobileOpen(false);
+  }
+
+  function toggleMenu(menu: NonNullable<typeof openMenu>) {
+    setOpenMenu((currentMenu) => currentMenu === menu ? undefined : menu);
   }
 
   function changeLanguage(code: LanguageCode) {
@@ -84,40 +88,48 @@ export function PublicTopNav({ current, languages, pathForLanguage, onLanguageSe
         {isMobileOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
       <nav className={isMobileOpen ? 'public-nav-links open' : 'public-nav-links'} aria-label="Menu principal">
-        <Link to="/preview" onClick={closeMenus}>Inicio</Link>
-        <Link to={`/guia/${language}`} onClick={closeMenus}>Guia</Link>
         <div className="public-nav-item">
-          <Link to={`/tours/${language}`} onClick={closeMenus}>Tours</Link>
-          {tourSession ? (
-            <>
-              <button type="button" className="public-nav-subtoggle" aria-label="Opciones del tour" onClick={() => setOpenMenu(openMenu === 'tour' ? undefined : 'tour')}><ChevronDown size={16} /></button>
-              <div className={openMenu === 'tour' ? 'public-nav-submenu open' : 'public-nav-submenu'}>
+          <button type="button" className="public-nav-group-button" aria-expanded={openMenu === 'guide'} aria-controls="public-guide-submenu" onClick={() => toggleMenu('guide')}>
+            Guía <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <div id="public-guide-submenu" className={openMenu === 'guide' ? 'public-nav-submenu open' : 'public-nav-submenu'} hidden={openMenu !== 'guide'}>
+            <Link to={guideStartPath} onClick={closeMenus}>Inicio</Link>
+            <Link to={`/tours/${language}`} onClick={closeMenus}>Tours</Link>
+            <Link to={`/rutas/${language}`} onClick={closeMenus}>Rutas</Link>
+            <Link to="/host/login" onClick={closeMenus}>Anfitriones</Link>
+            {tourSession ? (
+              <div className="public-nav-session">
                 <strong>{tourDisplayName(tourSession)}</strong>
                 <button type="button" onClick={leaveTour}><LogOut size={16} /> Salir del tour</button>
               </div>
-            </>
-          ) : null}
-        </div>
-        <div className="public-nav-item">
-          <Link to={`/rutas/${language}`} onClick={closeMenus}>Rutas</Link>
-          {routeSession ? (
-            <>
-              <button type="button" className="public-nav-subtoggle" aria-label="Opciones de la ruta" onClick={() => setOpenMenu(openMenu === 'route' ? undefined : 'route')}><ChevronDown size={16} /></button>
-              <div className={openMenu === 'route' ? 'public-nav-submenu open' : 'public-nav-submenu'}>
+            ) : null}
+            {routeSession ? (
+              <div className="public-nav-session">
                 <strong>{activeRoute?.translations[language].name ?? 'Ruta activa'}</strong>
                 <button type="button" onClick={goToActiveRoute}><Route size={16} /> Ir a la ruta</button>
                 <button type="button" onClick={leaveRoute}><Map size={16} /> Salir de la ruta</button>
               </div>
-            </>
-          ) : null}
+            ) : null}
+          </div>
         </div>
-        <div className="public-nav-item public-nav-language-item">
-          <button type="button" className="public-nav-language-button" onClick={() => setOpenMenu(openMenu === 'languages' ? undefined : 'languages')}>
+        <div className="public-nav-item">
+          <button type="button" className="public-nav-group-button" aria-expanded={openMenu === 'association'} aria-controls="public-association-submenu" onClick={() => toggleMenu('association')}>
+            Asociación <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <div id="public-association-submenu" className={openMenu === 'association' ? 'public-nav-submenu open' : 'public-nav-submenu'} hidden={openMenu !== 'association'}>
+            <Link to="/preview" onClick={closeMenus}>Quiénes somos</Link>
+            <Link to="/socios" onClick={closeMenus}>Socios</Link>
+            <Link to="/donativos" onClick={closeMenus}>Donativos</Link>
+            <Link to="/colaboradores" onClick={closeMenus}>Colaboradores</Link>
+          </div>
+        </div>
+        <div className="public-nav-item">
+          <button type="button" className="public-nav-group-button" aria-expanded={openMenu === 'languages'} aria-controls="public-language-submenu" onClick={() => toggleMenu('languages')}>
             <LanguagesIcon size={17} />
             <span>Idiomas</span>
             <ChevronDown size={16} />
           </button>
-          <div className={openMenu === 'languages' ? 'public-nav-submenu public-language-submenu open' : 'public-nav-submenu public-language-submenu'}>
+          <div id="public-language-submenu" className={openMenu === 'languages' ? 'public-nav-submenu public-language-submenu open' : 'public-nav-submenu public-language-submenu'} hidden={openMenu !== 'languages'}>
             {languages.map((item) => (
               pathForLanguage ? (
                 <Link

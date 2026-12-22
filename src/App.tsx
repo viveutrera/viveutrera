@@ -30,6 +30,7 @@ import { DonationPage } from './pages/public/DonationPage';
 import { ElementDetailPage } from './pages/public/ElementDetailPage';
 import { GuidePage } from './pages/public/GuidePage';
 import { LandingPage } from './pages/public/LandingPage';
+import { MemberLogin } from './pages/public/MemberLogin';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 import { ToursPage } from './pages/public/ToursPage';
 import { RoutesPage } from './pages/public/RoutesPage';
@@ -86,6 +87,7 @@ export function App() {
         <Route path="colaboradores/:id" element={<AdminCollaboratorEdit />} />
         <Route path="anfitriones" element={<AdminHosts />} />
       </Route>
+      <Route path="/socios" element={<MemberLogin />} />
       <Route path="/host/login" element={<HostLogin />} />
       <Route
         path="/host"

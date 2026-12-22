@@ -15,7 +15,14 @@ const links = [
   { to: '/admin/tipos', label: 'Tipos', icon: Landmark },
   { to: '/admin/elementos', label: 'Elementos', icon: Landmark },
   { to: '/admin/rutas', label: 'Rutas', icon: Map },
+];
+
+const newsLinks = [
   { to: '/admin/blog', label: 'Blog', icon: BookOpen },
+  { to: '/admin/notificaciones', label: 'Notificaciones', icon: Bell }
+];
+
+const associationLinks = [
   { to: '/admin/colaboradores', label: 'Colaboradores', icon: Users },
   { to: '/admin/colaboradores-pagina', label: 'Textos colaboradores', icon: Users },
   { to: '/admin/anfitriones', label: 'Anfitriones', icon: Users }
@@ -24,15 +31,24 @@ const links = [
 const advancedLinks = [
   { to: '/admin/panel', label: 'Panel', icon: LayoutDashboard },
   { to: '/admin/idiomas', label: 'Idiomas', icon: Languages },
-  { to: '/admin/multimedia', label: 'Multimedia', icon: Image },
-  { to: '/admin/notificaciones', label: 'Notificaciones', icon: Bell }
+  { to: '/admin/multimedia', label: 'Multimedia', icon: Image }
 ];
+
+function renderNavLink({ to, label, icon: Icon }: typeof links[number]) {
+  return (
+    <NavLink key={to} to={to}>
+      <Icon size={18} aria-hidden="true" />
+      <span>{label}</span>
+    </NavLink>
+  );
+}
 
 export function AdminLayout() {
   const { signOut, userEmail } = useAuth();
   const location = useLocation();
   const [isSignOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const acogidaDialog = useRef<HTMLDialogElement>(null);
+  const isNewsRoute = newsLinks.some(({ to }) => location.pathname === to || location.pathname.startsWith(to + '/'));
   const isAdvancedRoute = advancedLinks.some((link) => location.pathname.startsWith(link.to));
 
   async function confirmSignOut() {
@@ -53,12 +69,12 @@ export function AdminLayout() {
             <ExternalLink size={18} />
             <span>Web publica</span>
           </a>
-          {links.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === '/admin'}>
-              <Icon size={18} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
+          {links.map(renderNavLink)}
+          <details className="admin-nav-group admin-news-group" open={isNewsRoute}>
+            <summary><span>Noticias</span><ChevronDown size={16} aria-hidden="true" /></summary>
+            {newsLinks.map(renderNavLink)}
+          </details>
+          {associationLinks.map(renderNavLink)}
           {isAcogidaAdminLinkEnabled ? (
             <a href={acogidaAdminUrl}>
               <HeartHandshake size={18} aria-hidden="true" />
@@ -75,12 +91,7 @@ export function AdminLayout() {
               <span>Advanced Setup - Webmaster</span>
               <ChevronDown size={16} />
             </summary>
-            {advancedLinks.map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to}>
-                <Icon size={18} />
-                <span>{label}</span>
-              </NavLink>
-            ))}
+            {advancedLinks.map(renderNavLink)}
           </details>
         </nav>
       </aside>

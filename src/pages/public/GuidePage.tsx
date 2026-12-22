@@ -16,7 +16,7 @@ import { haversineDistanceMeters, type NearbyElement } from '../../lib/geolocati
 import { defaultLanguageCode, getPersistedLanguage, isLanguageCode, languageName, persistLanguage, resolveLanguage } from '../../lib/language';
 import { mediaObjectKey, mediaUrl } from '../../lib/media';
 import { PAGE_SIZE } from '../../lib/pagination';
-import { guideCategoriesAnchor } from '../../lib/routing';
+import { guideStartPath } from '../../lib/routing';
 import { setAlternateLanguages, setSeo } from '../../lib/seo';
 
 const GUIDE_STATE_KEY = 'viveutrera:guide-catalog-state';
@@ -384,7 +384,7 @@ export function GuidePage() {
               {t(language, 'whatIsNearby')}
             </Button>
             <small id="nearby-privacy">{t(language, 'nearbyPrivacy')}</small>
-            <ButtonLink className="guide-back-link" to={`/preview#${guideCategoriesAnchor}`} variant="secondary">
+            <ButtonLink className="guide-back-link" to={guideStartPath} variant="secondary">
               {t(language, 'back')}
             </ButtonLink>
           </div>
