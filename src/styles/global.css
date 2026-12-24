@@ -1018,10 +1018,11 @@ p { line-height: 1.65; }
   padding: 0;
   overflow: hidden;
 }
-.blog-card > img, .blog-article > img {
+.blog-card > img {
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  object-fit: contain;
+  background: #f7f5f1;
 }
 .blog-card-content { padding: clamp(16px, 3vw, 24px); overflow-wrap: anywhere; }
 .blog-card-content p { margin: 0 0 16px; }
@@ -1030,7 +1031,14 @@ p { line-height: 1.65; }
 .blog-more { margin-top: 20px; }
 .blog-article { max-width: 760px; margin: 24px auto 0; overflow-wrap: anywhere; }
 .blog-article time { display: block; color: var(--color-muted); margin-bottom: 16px; }
-.blog-article > img { border-radius: 8px; }
+.blog-article > img {
+  max-width: 100%;
+  max-height: 75svh;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 8px;
+}
 .blog-prose { margin-top: 24px; }
 .blog-prose a { color: var(--color-primary); text-decoration: underline; }
 
