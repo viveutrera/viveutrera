@@ -86,7 +86,7 @@ describe('Vive Utrera navigation', () => {
     ]);
     const quickLinks = within(screen.getByRole('navigation', { name: 'Accesos rápidos' })).getAllByRole('link');
     expect(quickLinks.map((link) => link.textContent)).toEqual(['Noticias', 'VU-Acoge', 'Asociación']);
-    expect(quickLinks.map((link) => link.getAttribute('href'))).toEqual(['/blog', 'https://viveutrera.es', '/quienes-somos']);
+    expect(quickLinks.map((link) => link.getAttribute('href'))).toEqual(['/blog', 'https://viveutrera.es/acogida/', '/quienes-somos']);
     const community = within(screen.getByRole('navigation', { name: 'Donativos, colaboradores y anfitriones' }));
     expect(community.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/donativos', '/colaboradores', '/host/login']);
     const footer = within(screen.getByRole('contentinfo'));
@@ -148,7 +148,8 @@ describe('Vive Utrera navigation', () => {
     const menu = within(screen.getByRole('navigation', { name: 'Menu principal' }));
     fireEvent.click(menu.getByRole('button', { name: 'Guía' }));
     expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Inicio', '/preview#tipos-de-elementos'], ['Tours', '/tours/es'], ['Rutas', '/rutas/es'], ['Anfitriones', '/host/login']
+      ['Inicio', '/preview#tipos-de-elementos'], ['Tours', '/tours/es'], ['Rutas', '/rutas/es'], ['Anfitriones', '/host/login'],
+      ['VU-Acoge', 'https://viveutrera.es/acogida/']
     ]);
     fireEvent.click(menu.getByRole('button', { name: 'Asociación' }));
     expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([

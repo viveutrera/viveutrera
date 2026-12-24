@@ -6,7 +6,7 @@ import type { GuideRoute, Language, LanguageCode } from '../domain/types';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../lib/language';
 import { clearParticipantTourSession, getParticipantTourSession, subscribeTourSessionChange, type ParticipantTourSession } from '../lib/tourSession';
 import { exitRoute, getActiveRouteSession, subscribeRouteSessionChange, type ActiveRouteSession } from '../lib/routeSession';
-import { associationAboutPath, guideStartPath, publicPath } from '../lib/routing';
+import { acogidaUrl, associationAboutPath, guideStartPath, publicPath } from '../lib/routing';
 import { PublicUserMenu } from './PublicUserMenu';
 
 interface PublicTopNavProps {
@@ -97,6 +97,7 @@ export function PublicTopNav({ current, languages, pathForLanguage, onLanguageSe
             <Link to={`/tours/${language}`} onClick={closeMenus}>Tours</Link>
             <Link to={`/rutas/${language}`} onClick={closeMenus}>Rutas</Link>
             <Link to="/host/login" onClick={closeMenus}>Anfitriones</Link>
+            <a href={acogidaUrl} onClick={closeMenus}>VU-Acoge</a>
             {tourSession ? (
               <div className="public-nav-session">
                 <strong>{tourDisplayName(tourSession)}</strong>

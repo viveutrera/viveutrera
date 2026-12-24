@@ -14,7 +14,7 @@ import type { Collaborator, ElementType, Language, LanguageCode, SiteContent } f
 import { t } from '../../i18n/ui';
 import { defaultLanguageCode, getPersistedLanguage, persistLanguage } from '../../lib/language';
 import { mediaUrl } from '../../lib/media';
-import { associationAboutPath, guideCategoriesAnchor, publicPath } from '../../lib/routing';
+import { acogidaUrl, associationAboutPath, guideCategoriesAnchor, publicPath } from '../../lib/routing';
 import { setSeo } from '../../lib/seo';
 
 const communityLinks = [
@@ -140,7 +140,7 @@ export function LandingPage() {
               <Newspaper size={24} aria-hidden="true" />
               <span>Noticias</span>
             </Link>
-            <a href="https://viveutrera.es">
+            <a href={acogidaUrl}>
               <HeartHandshake size={24} aria-hidden="true" />
               <span>VU-Acoge</span>
             </a>
