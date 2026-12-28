@@ -1,13 +1,10 @@
 import { Bell, BookOpen, ChevronDown, ExternalLink, HeartHandshake, Image, LogOut, Map, Settings, Languages, Landmark, Users, LayoutDashboard } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
-import { publicPath } from '../lib/routing';
+import { acogidaUrl, publicPath } from '../lib/routing';
 import { useAuth } from '../routes/authContext';
-
-const acogidaAdminUrl = 'https://viveutrera.es/acogida/admin/';
-const isAcogidaAdminLinkEnabled = false;
 
 const links = [
   { to: '/admin/configuracion', label: 'Configuracion', icon: Settings },
@@ -47,7 +44,6 @@ export function AdminLayout() {
   const { signOut, userEmail } = useAuth();
   const location = useLocation();
   const [isSignOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
-  const acogidaDialog = useRef<HTMLDialogElement>(null);
   const isNewsRoute = newsLinks.some(({ to }) => location.pathname === to || location.pathname.startsWith(to + '/'));
   const isAdvancedRoute = advancedLinks.some((link) => location.pathname.startsWith(link.to));
 
@@ -75,17 +71,10 @@ export function AdminLayout() {
             {newsLinks.map(renderNavLink)}
           </details>
           {associationLinks.map(renderNavLink)}
-          {isAcogidaAdminLinkEnabled ? (
-            <a href={acogidaAdminUrl}>
-              <HeartHandshake size={18} aria-hidden="true" />
-              <span>Admin Ayuda</span>
-            </a>
-          ) : (
-            <button type="button" className="admin-sidebar-button" aria-haspopup="dialog" onClick={() => acogidaDialog.current?.showModal()}>
-              <HeartHandshake size={18} aria-hidden="true" />
-              <span>Admin Ayuda</span>
-            </button>
-          )}
+          <a href={acogidaUrl + 'admin/'}>
+            <HeartHandshake size={18} aria-hidden="true" />
+            <span>VU-Acoge</span>
+          </a>
           <details className="admin-nav-group" open={isAdvancedRoute}>
             <summary>
               <span>Advanced Setup - Webmaster</span>
@@ -102,10 +91,7 @@ export function AdminLayout() {
         </header>
         <Outlet />
       </main>
-      <dialog className="modal native-modal" ref={acogidaDialog} aria-labelledby="acogida-admin-message">
-        <h2 id="acogida-admin-message">Tranquilo, paciencia: todo a su debido tiempo</h2>
-        <Button type="button" variant="secondary" onClick={() => acogidaDialog.current?.close()}>Cerrar</Button>
-      </dialog>
+
       <ConfirmDialog
         isOpen={isSignOutConfirmOpen}
         title="Cerrar sesion"

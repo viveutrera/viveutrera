@@ -148,7 +148,7 @@ describe('Vive Utrera navigation', () => {
     const menu = within(screen.getByRole('navigation', { name: 'Menu principal' }));
     fireEvent.click(menu.getByRole('button', { name: 'Guía' }));
     expect(menu.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Inicio', '/preview#tipos-de-elementos'], ['Tours', '/tours/es'], ['Rutas', '/rutas/es'], ['Anfitriones', '/host/login'],
+      ['Inicio', '/preview#tipos-de-elementos'], ['Noticias', '/blog'], ['Tours', '/tours/es'], ['Rutas', '/rutas/es'], ['Anfitriones', '/host/login'],
       ['VU-Acoge', 'https://viveutrera.es/acogida/']
     ]);
     fireEvent.click(menu.getByRole('button', { name: 'Asociación' }));
@@ -170,15 +170,12 @@ describe('Vive Utrera navigation', () => {
     expect(screen.getByRole('link', { name: 'Notificaciones' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('shows the temporary Admin Ayuda message after the Anfitriones menu item', () => {
+  it('links directly to Acoge administration after Anfitriones', () => {
     render(<MemoryRouter initialEntries={['/admin']}><AdminLayout /></MemoryRouter>);
     const hostLink = screen.getByRole('link', { name: 'Anfitriones' });
-    const helpButton = screen.getByRole('button', { name: 'Admin Ayuda' });
-    expect(hostLink.nextElementSibling).toBe(helpButton);
-    fireEvent.click(helpButton);
-    const dialog = screen.getByRole('dialog', { name: 'Tranquilo, paciencia: todo a su debido tiempo' });
-    expect(dialog).toBeVisible();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+    const adminLink = screen.getByRole('link', { name: 'VU-Acoge' });
+    expect(hostLink.nextElementSibling).toBe(adminLink);
+    expect(adminLink).toHaveAttribute('href', 'https://viveutrera.es/acogida/admin/');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

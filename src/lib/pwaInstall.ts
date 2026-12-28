@@ -25,8 +25,15 @@ export function initializePwaInstall() {
   const standalone = window.matchMedia?.('(display-mode: standalone)');
   const fullscreen = window.matchMedia?.('(display-mode: fullscreen)');
   const ios = navigator as Navigator & { standalone?: boolean };
+  const isStandalone = () => Boolean(standalone?.matches || ios.standalone);
+  const onWorkerMessage = (event: MessageEvent) => {
+    if (event.data?.type !== 'viveutrera:display-mode') return;
+    const port = event.ports[0];
+    port?.postMessage(isStandalone());
+    port?.close();
+  };
   const detectInstalled = () => {
-    installed = Boolean(standalone?.matches || fullscreen?.matches || ios.standalone);
+    installed = Boolean(isStandalone() || fullscreen?.matches);
     notify();
   };
   const onPrompt = (event: Event) => {
@@ -42,12 +49,14 @@ export function initializePwaInstall() {
   detectInstalled();
   window.addEventListener('beforeinstallprompt', onPrompt);
   window.addEventListener('appinstalled', onInstalled);
+  navigator.serviceWorker?.addEventListener('message', onWorkerMessage);
   standalone?.addEventListener('change', detectInstalled);
   fullscreen?.addEventListener('change', detectInstalled);
 
   return () => {
     window.removeEventListener('beforeinstallprompt', onPrompt);
     window.removeEventListener('appinstalled', onInstalled);
+    navigator.serviceWorker?.removeEventListener('message', onWorkerMessage);
     standalone?.removeEventListener('change', detectInstalled);
     fullscreen?.removeEventListener('change', detectInstalled);
   };

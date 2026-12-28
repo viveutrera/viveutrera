@@ -94,6 +94,7 @@ export function PublicTopNav({ current, languages, pathForLanguage, onLanguageSe
           </button>
           <div id="public-guide-submenu" className={openMenu === 'guide' ? 'public-nav-submenu open' : 'public-nav-submenu'} hidden={openMenu !== 'guide'}>
             <Link to={guideStartPath} onClick={closeMenus}>Inicio</Link>
+            <Link to="/blog" onClick={closeMenus}>Noticias</Link>
             <Link to={`/tours/${language}`} onClick={closeMenus}>Tours</Link>
             <Link to={`/rutas/${language}`} onClick={closeMenus}>Rutas</Link>
             <Link to="/host/login" onClick={closeMenus}>Anfitriones</Link>

@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { adminClient, deleteCatalogEntry, errorMessage, readCatalog, saveEntry } from './api';
@@ -14,12 +15,15 @@ export function Admin() {
     <>
       <header className="site-header">
         <div className="container header-content">
-          <a className="wordmark" href={import.meta.env.BASE_URL}>Vive Utrera <strong>Acogida</strong></a>
+          <a className="wordmark public-wordmark" href={import.meta.env.BASE_URL}>
+            <span>Vive Utrera <strong>Acoge</strong></span>
+            <Plus className="brand-cross" size={17} strokeWidth={3.5} aria-hidden="true" />
+          </a>
           <a href={import.meta.env.BASE_URL}>Volver a la guía</a>
         </div>
       </header>
       <main className="container admin-main">
-        <h1>Administración de Acogida</h1>
+        <h1>Administración</h1>
         {adminClient ? <SessionPanel client={adminClient} /> : (
           <p>Configura Supabase para acceder al panel de administración.</p>
         )}

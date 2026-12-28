@@ -1,16 +1,28 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { MessageChannel, type MessagePort } from 'node:worker_threads';
 import { describe, expect, it, vi } from 'vitest';
 
 const source = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
+
+function replyWithDisplayMode(standalone: boolean) {
+  return vi.fn((_message: unknown, [port]: MessagePort[]) => {
+    port.postMessage(standalone);
+    port.close();
+  });
+}
 
 function worker() {
   const handlers: Record<string, (event: unknown) => void> = {};
   const focus = vi.fn(async () => undefined);
   const navigate = vi.fn(async () => ({ focus }));
   const clients = {
-    matchAll: vi.fn(async () => [{ url: 'https://viveutrera.es/guia/en', navigate }]),
+    matchAll: vi.fn<() => Promise<Array<{
+      url: string;
+      navigate: typeof navigate;
+      postMessage?: ReturnType<typeof replyWithDisplayMode>;
+    }>>>().mockResolvedValue([{ url: 'https://viveutrera.es/guia/en', navigate, postMessage: replyWithDisplayMode(true) }]),
     openWindow: vi.fn(async () => undefined)
   };
   const showNotification = vi.fn<(title: string, options: object) => Promise<void>>().mockResolvedValue(undefined);
@@ -19,7 +31,7 @@ function worker() {
     addEventListener: (name: string, handler: (event: unknown) => void) => { handlers[name] = handler; },
     clients
   };
-  runInNewContext(source, { self, URL });
+  runInNewContext(source, { self, URL, MessageChannel, setTimeout, clearTimeout });
 
   function fire(name: string, data: object) {
     return new Promise<void>((resolve, reject) => {
@@ -58,6 +70,29 @@ describe('Web Push service worker', () => {
     expect(sw.navigate).toHaveBeenCalledWith('https://viveutrera.es/rutas/es/centro');
     expect(sw.focus).toHaveBeenCalledOnce();
     expect(sw.clients.openWindow).not.toHaveBeenCalled();
+  });
+
+  it('prefers the installed PWA even when a browser tab already has the destination', async () => {
+    const sw = worker();
+    const browserNavigate = vi.fn<typeof sw.navigate>();
+    sw.clients.matchAll.mockResolvedValueOnce([
+      { url: 'https://viveutrera.es/blog/feria-de-utrera', navigate: browserNavigate, postMessage: replyWithDisplayMode(false) },
+      { url: 'https://viveutrera.es/guia/en', navigate: sw.navigate, postMessage: replyWithDisplayMode(true) }
+    ]);
+    await sw.fire('notificationclick', { notification: { close: vi.fn(), data: { url: '/blog/feria-de-utrera' } } });
+    expect(sw.navigate).toHaveBeenCalledWith('https://viveutrera.es/blog/feria-de-utrera');
+    expect(browserNavigate).not.toHaveBeenCalled();
+    expect(sw.clients.openWindow).not.toHaveBeenCalled();
+  });
+
+  it('lets the browser launch the installed app when only browser tabs answer', async () => {
+    const sw = worker();
+    sw.clients.matchAll.mockResolvedValueOnce([
+      { url: 'https://viveutrera.es/guia/en', navigate: sw.navigate, postMessage: replyWithDisplayMode(false) }
+    ]);
+    await sw.fire('notificationclick', { notification: { close: vi.fn(), data: { url: '/blog/feria-de-utrera' } } });
+    expect(sw.clients.openWindow).toHaveBeenCalledWith('https://viveutrera.es/blog/feria-de-utrera');
+    expect(sw.navigate).not.toHaveBeenCalled();
   });
 
   it('opens the individual blog post when the reader taps its notification', async () => {

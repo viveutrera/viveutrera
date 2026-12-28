@@ -1,4 +1,4 @@
-/* global self, caches, fetch, URL */
+/* global self, caches, fetch, URL, MessageChannel, setTimeout, clearTimeout */
 
 const CACHE_NAME = 'vive-utrera-shell-v7';
 const APP_SHELL = [
@@ -130,17 +130,52 @@ function pushUrl(value, kind = 'destination') {
 async function openPushDestination(destination) {
   const scope = new URL(self.registration.scope);
   const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const client of clients) {
+  const eligible = clients.filter((client) => {
     const current = new URL(client.url);
-    if (current.origin !== scope.origin || !current.pathname.startsWith(scope.pathname)) continue;
-    const relative = '/' + current.pathname.slice(scope.pathname.length);
-    if (!pushUrl(relative)) continue;
+    if (current.origin !== scope.origin || !current.pathname.startsWith(scope.pathname)) return false;
+    return Boolean(pushUrl('/' + current.pathname.slice(scope.pathname.length)));
+  });
+  const standalone = await Promise.all(eligible.map(isStandaloneClient));
+  if (await focusPushWindow(eligible.filter((_, index) => standalone[index]), destination)) return;
+
+  // With no installed window open, the browser may launch the app for this URL.
+  try {
+    await self.clients.openWindow(destination);
+  } catch {
+    await focusPushWindow(eligible.filter((_, index) => !standalone[index]), destination);
+  }
+}
+
+function isStandaloneClient(client) {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const finish = (standalone) => {
+      clearTimeout(timeout);
+      channel.port1.close();
+      resolve(standalone);
+    };
+    const timeout = setTimeout(() => finish(false), 350);
+    channel.port1.onmessage = (event) => finish(event.data === true);
     try {
-      const windowClient = current.href === destination ? client : await client.navigate(destination);
-      if (windowClient) return await windowClient.focus();
+      client.postMessage({ type: 'viveutrera:display-mode' }, [channel.port2]);
+    } catch {
+      channel.port2.close();
+      finish(false);
+    }
+  });
+}
+
+async function focusPushWindow(clients, destination) {
+  for (const client of clients) {
+    try {
+      const windowClient = new URL(client.url).href === destination ? client : await client.navigate(destination);
+      if (windowClient) {
+        await windowClient.focus();
+        return true;
+      }
     } catch {
       // The window might have closed while being selected.
     }
   }
-  return self.clients.openWindow(destination);
+  return false;
 }
