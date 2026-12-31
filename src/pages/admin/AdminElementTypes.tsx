@@ -74,6 +74,7 @@ export function AdminElementTypes() {
   const [isCreateOpen, setCreateOpen] = useState(false);
   const [isLoading, setLoading] = useState(true);
   const [isSubmitting, setSubmitting] = useState(false);
+  const [isUploadingCover, setUploadingCover] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [error, setError] = useState('');
@@ -109,6 +110,7 @@ export function AdminElementTypes() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (isUploadingCover || isSubmitting) return;
     setError('');
     setSuccess('');
 
@@ -142,6 +144,7 @@ export function AdminElementTypes() {
   }
 
   function resetForm() {
+    if (isUploadingCover) return;
     setForm(emptyType(languages));
     setCreateOpen(false);
     setError('');
@@ -247,7 +250,12 @@ export function AdminElementTypes() {
           <ElementTypeCoverField
             assets={mediaAssets}
             value={form.cover_media_asset_id}
-            onChange={(value) => setForm({ ...form, cover_media_asset_id: value })}
+            onChange={(value) => setForm((current) => ({ ...current, cover_media_asset_id: value }))}
+            onUploaded={(asset) => {
+              setMediaAssets((current) => [asset, ...current]);
+              setForm((current) => ({ ...current, cover_media_asset_id: asset.id }));
+            }}
+            onUploadingChange={setUploadingCover}
             disabled={isSubmitting}
           />
           <div className="translation-grid">
@@ -263,8 +271,8 @@ export function AdminElementTypes() {
             })}
           </div>
           <div className="modal-actions">
-            <Button type="button" variant="ghost" onClick={resetForm} disabled={isSubmitting}>Cancelar</Button>
-            <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Guardando...' : 'Guardar'}</Button>
+            <Button type="button" variant="ghost" onClick={resetForm} disabled={isSubmitting || isUploadingCover}>Cancelar</Button>
+            <Button type="submit" disabled={isSubmitting || isUploadingCover}>{isSubmitting ? 'Guardando...' : 'Guardar'}</Button>
           </div>
         </form>
       </Modal>

@@ -817,23 +817,27 @@ export const adminRepository = {
   },
   async getMediaAssetUsage(id: string) {
     const client = ensureSupabase();
-    const [images, audios, collaborators, siteSettings, routes] = await Promise.all([
+    const [images, audios, collaborators, siteSettings, routes, elementTypeCovers] = await Promise.all([
       client.from('element_images').select('id', { count: 'exact', head: true }).eq('media_asset_id', id),
       client.from('element_audios').select('id', { count: 'exact', head: true }).eq('media_asset_id', id),
       client.from('collaborators').select('id', { count: 'exact', head: true }).eq('media_asset_id', id),
       client.from('site_settings').select('id', { count: 'exact', head: true }).contains('value_json', { media_asset_id: id }),
-      client.from('routes').select('id', { count: 'exact', head: true }).eq('media_asset_id', id)
+      client.from('routes').select('id', { count: 'exact', head: true }).eq('media_asset_id', id),
+      client.from('element_types').select('id', { count: 'exact', head: true }).eq('cover_media_asset_id', id)
     ]);
     const routeError = routes.error && !isMissingRoutesTableError(routes.error) ? routes.error : null;
-    const error = images.error ?? audios.error ?? collaborators.error ?? siteSettings.error ?? routeError;
+    const coverError = elementTypeCovers.error?.code === '42703' ? null : elementTypeCovers.error;
+    const error = images.error ?? audios.error ?? collaborators.error ?? siteSettings.error ?? routeError ?? coverError;
     if (error) throw error;
-    return {
+    const usage = {
       images: images.count ?? 0,
       audios: audios.count ?? 0,
       collaborators: collaborators.count ?? 0,
       siteSettings: siteSettings.count ?? 0,
-      routes: routes.error ? 0 : routes.count ?? 0
+      routes: routes.error ? 0 : routes.count ?? 0,
+      elementTypeCovers: elementTypeCovers.count ?? 0
     };
+    return { ...usage, total: Object.values(usage).reduce((sum, count) => sum + count, 0) };
   },
 
   async listSiteTranslations() {

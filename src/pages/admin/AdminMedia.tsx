@@ -355,9 +355,8 @@ export function AdminMedia() {
     setSuccess('');
     try {
       const usage = await adminRepository.getMediaAssetUsage(asset.id);
-      const totalUsage = usage.images + usage.audios + usage.collaborators + usage.siteSettings + usage.routes;
-      if (totalUsage > 0) {
-        setError(`No se puede borrar: esta usado en ${usage.images} imagenes de elementos, ${usage.audios} audios, ${usage.collaborators} colaboradores, ${usage.siteSettings} ajustes del sitio y ${usage.routes} rutas. Quita primero esas asociaciones.`);
+      if (usage.total > 0) {
+        setError(`No se puede borrar: esta usado en ${usage.images} imagenes de elementos, ${usage.audios} audios, ${usage.collaborators} colaboradores, ${usage.siteSettings} ajustes del sitio, ${usage.routes} rutas y ${usage.elementTypeCovers} portadas de tipos. Quita primero esas asociaciones.`);
         return;
       }
 

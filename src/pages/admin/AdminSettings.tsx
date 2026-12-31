@@ -240,8 +240,7 @@ export function AdminSettings() {
       setSlotMediaId(slot, '');
       if (asset?.id && canUseUploadApi()) {
         const usage = await adminRepository.getMediaAssetUsage(asset.id);
-        const totalUsage = usage.images + usage.audios + usage.collaborators + usage.siteSettings + usage.routes;
-        if (totalUsage === 0) {
+        if (usage.total === 0) {
           const objectKeys = [asset.object_key, ...(asset.media_variants ?? []).map((variant) => variant.object_key)];
           await deleteMediaFiles(objectKeys);
           await adminRepository.deleteMediaAsset(asset.id);

@@ -58,6 +58,7 @@ export function AdminElementTypeEdit() {
   const [form, setForm] = useState<ElementTypeForm>();
   const [isLoading, setLoading] = useState(true);
   const [isSubmitting, setSubmitting] = useState(false);
+  const [isUploadingCover, setUploadingCover] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -96,7 +97,7 @@ export function AdminElementTypeEdit() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!form) return;
+    if (!form || isUploadingCover || isSubmitting) return;
     setError('');
     setSuccess('');
 
@@ -141,7 +142,7 @@ export function AdminElementTypeEdit() {
     <section className="admin-section">
       <div className="admin-title-row">
         <h1>Editar tipo</h1>
-        <Button type="button" variant="ghost" onClick={() => navigate('/admin/tipos')}>Volver</Button>
+        <Button type="button" variant="ghost" onClick={() => navigate('/admin/tipos')} disabled={isUploadingCover}>Volver</Button>
       </div>
       {error ? <ErrorState message={error} /> : null}
       {success ? <div className="state state-success" role="status">{success}</div> : null}
@@ -158,7 +159,13 @@ export function AdminElementTypeEdit() {
           <ElementTypeCoverField
             assets={mediaAssets}
             value={form.cover_media_asset_id}
-            onChange={(value) => setForm({ ...form, cover_media_asset_id: value })}
+            onChange={(value) => setForm((current) => current && { ...current, cover_media_asset_id: value })}
+            onUploaded={(asset) => {
+              setMediaAssets((current) => [asset, ...current]);
+              setForm((current) => current && { ...current, cover_media_asset_id: asset.id });
+              setSuccess('');
+            }}
+            onUploadingChange={setUploadingCover}
             disabled={isSubmitting}
           />
           <div className="translation-grid">
@@ -174,7 +181,7 @@ export function AdminElementTypeEdit() {
             })}
           </div>
           <div className="button-row">
-            <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Guardando...' : 'Guardar cambios'}</Button>
+            <Button type="submit" disabled={isSubmitting || isUploadingCover}>{isSubmitting ? 'Guardando...' : 'Guardar cambios'}</Button>
           </div>
         </form>
       </Card>
