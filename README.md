@@ -1,6 +1,10 @@
 # Vive Utrera
 
-Guia audiovisual publica de Utrera, mobile-first y preparada para publicarse como sitio estatico en GitHub Pages.
+Guía audiovisual pública de Utrera, diseñada para móvil y publicada como sitio estático.
+
+## Publicación de viveutrera.es
+
+La publicación se hace manualmente por FTP a SW Hosting. El flujo de GitHub Pages se mantiene desactivado. Para preparar el ZIP desde un commit limpio, sigue el [procedimiento de publicación en SW Hosting](docs/publicacion-sw-hosting.md).
 
 ## Estado
 
@@ -46,11 +50,7 @@ npm run build
 
 ## Variables
 
-La configuracion principal del despliegue debe vivir en GitHub Actions Variables:
-
-```text
-Settings -> Secrets and variables -> Actions -> Variables
-```
+Para preparar el ZIP de producción, usa las variables públicas de `.env.local` y el modo `sw` según el procedimiento de SW Hosting.
 
 Variables publicas del frontend:
 

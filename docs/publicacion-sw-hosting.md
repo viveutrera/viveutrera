@@ -14,6 +14,19 @@ de administrador con Supabase.
 - La copia de Cloudflare todavía referencia `media.viveutrera.es` para leer archivos y el Worker `viveutrera-media-api` para gestionarlos. El Worker sigue vinculado al bucket `viveutrera-media`. La web de SW Hosting usa `/media` y `/api/media.php`. Ambas copias comparten los metadatos de Supabase, pero se comprobó que algunos archivos recientes de SW Hosting faltan en R2.
 - R2 y el Worker siguen activos. Se aplazó la copia de R2. Antes de retirarlo, se puede copiar `viveutrera-media` con `rclone copy` usando acceso S3 de solo lectura y verificarlo con `rclone check --download`. Conserva una copia aparte de `/datos/web/media`, que incluye los archivos nuevos de SW Hosting. [Guía de Cloudflare para rclone](https://developers.cloudflare.com/r2/examples/rclone/)
 
+## Preparación del ZIP para FTP
+
+El despliegue de `viveutrera.es` se hace por FTP a SW Hosting. Mantener el
+flujo de GitHub Pages desactivado. Subir código a GitHub solo actualiza el
+repositorio.
+
+Para preparar una entrega, exportar el commit que se quiere publicar a una
+carpeta limpia, instalar sus dependencias con `npm ci` y compilar allí con
+`npm run build:sw`. Esto evita incorporar cambios locales y archivos sin
+versionar, incluidos los que puedan existir en `public/`. Comprimir el
+contenido de `dist` en la raíz del ZIP, incluidos los archivos ocultos, y
+entregar el ZIP para que el responsable del alojamiento lo suba por FTP.
+
 ## Compilación
 
 Configurar `.env.local` (ignorado por Git) con las variables públicas de producción:
