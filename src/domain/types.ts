@@ -19,6 +19,7 @@ export interface ElementType {
   id: string;
   slug: string;
   icon: string;
+  coverImageObjectKey?: string;
   name: Record<LanguageCode, string>;
   description: Record<LanguageCode, string>;
   isActive: boolean;

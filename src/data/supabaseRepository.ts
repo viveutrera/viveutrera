@@ -386,13 +386,24 @@ export const supabaseGuideRepository = {
     const client = ensureSupabase();
     const { data, error } = await client
       .from('element_types')
-      .select('id, slug, icon, sort_order, is_active, element_type_translations(name, description, languages(code))')
+      .select('id, slug, icon, sort_order, is_active, cover:media_assets!cover_media_asset_id(object_key, media_type, media_variants(variant, object_key)), element_type_translations(name, description, languages(code))')
       .eq('is_active', true)
       .order('sort_order');
 
-    if (error) throw error;
+    if (error && error.code !== 'PGRST200') throw error;
 
-    return (data ?? []).map((row) => {
+    const rows = data ?? await (async () => {
+      const { data, error } = await client
+        .from('element_types')
+        .select('id, slug, icon, sort_order, is_active, element_type_translations(name, description, languages(code))')
+        .eq('is_active', true)
+        .order('sort_order');
+      if (error) throw error;
+      return (data ?? []).map((row) => ({ ...row, cover: null }));
+    })();
+
+    return rows.map((row) => {
+      const cover = Array.isArray(row.cover) ? row.cover[0] : row.cover;
       const names = emptyTranslations(() => row.slug);
       const descriptions = emptyTranslations(() => '');
       row.element_type_translations?.forEach((translation) => {
@@ -405,6 +416,9 @@ export const supabaseGuideRepository = {
         id: row.id,
         slug: row.slug,
         icon: row.icon ?? 'landmark',
+        coverImageObjectKey: cover?.media_type === 'image'
+          ? cover.media_variants?.find((variant) => variant.variant === 'main')?.object_key ?? cover.object_key
+          : undefined,
         sortOrder: row.sort_order,
         isActive: row.is_active,
         name: names,
@@ -916,7 +930,7 @@ export const adminRepository = {
     const client = ensureSupabase();
     const { data, error } = await client
       .from('element_types')
-      .select('id, slug, icon, sort_order, is_active, element_type_translations(id, name, description, language_id, languages(code))')
+      .select('id, slug, icon, sort_order, is_active, cover_media_asset_id, element_type_translations(id, name, description, language_id, languages(code))')
       .order('sort_order');
     if (error) throw error;
     return data ?? [];
@@ -927,12 +941,20 @@ export const adminRepository = {
     icon: string;
     sort_order: number;
     is_active: boolean;
+    cover_media_asset_id: string | null;
     translations: Array<{ language_id: string; name: string; description: string }>;
   }) {
     const client = ensureSupabase();
     const { data: type, error } = await client
       .from('element_types')
-      .upsert({ id: input.id, slug: input.slug, icon: input.icon, sort_order: input.sort_order, is_active: input.is_active })
+      .upsert({
+        id: input.id,
+        slug: input.slug,
+        icon: input.icon,
+        sort_order: input.sort_order,
+        is_active: input.is_active,
+        cover_media_asset_id: input.cover_media_asset_id
+      })
       .select('id')
       .single();
     if (error) throw error;

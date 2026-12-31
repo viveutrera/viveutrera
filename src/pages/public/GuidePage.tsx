@@ -50,8 +50,6 @@ export function GuidePage() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [typeId, setTypeId] = useState('');
   const typeDialog = useRef<HTMLDialogElement>(null);
-  const [typeCover, setTypeCover] = useState<{ key: string; imageKey?: string }>();
-  const typeCoverKey = `${language}:${typeId}`;
   const [isReady, setReady] = useState(false);
   const [isInitialLoading, setInitialLoading] = useState(true);
   const [isLoadingMore, setLoadingMore] = useState(false);
@@ -135,19 +133,6 @@ export function GuidePage() {
     });
     return () => { cancelled = true; };
   }, [idioma, requestedTypeId, startsNewCatalog]);
-
-  useEffect(() => {
-    if (!isReady || !typeId) return;
-    let cancelled = false;
-    guideRepository.getElementPage(language, { offset: 0, limit: 1, typeId }).then(({ items }) => {
-      if (cancelled) return;
-      const cover = items[0]?.images[0];
-      setTypeCover({ key: typeCoverKey, imageKey: cover ? mediaObjectKey(cover.mediaAsset, 'main') : undefined });
-    }).catch(() => {
-      if (!cancelled) setTypeCover({ key: typeCoverKey });
-    });
-    return () => { cancelled = true; };
-  }, [isReady, language, typeCoverKey, typeId]);
 
   useEffect(() => {
     elementCountRef.current = elements.length;
@@ -316,7 +301,6 @@ export function GuidePage() {
   ];
 
   const selectedType = types.find((type) => type.id === typeId);
-  const selectedCover = typeCover?.key === typeCoverKey ? typeCover.imageKey : undefined;
   const typeQuery = typeId ? `?tipo=${encodeURIComponent(typeId)}` : '';
 
   function openTypeFilter() {
@@ -331,7 +315,7 @@ export function GuidePage() {
         <GuideHeader
           title={selectedType?.name[language] ?? (types.length ? t(language, 'all') : content.cityTitle)}
           description={selectedType ? selectedType.description[language] || selectedType.description.es : content.cityText}
-          imageKey={selectedCover ?? content.cityImageObjectKey}
+          imageKey={selectedType?.coverImageObjectKey ?? content.cityImageObjectKey}
         />
         <PushSubscriptionControl language={language} placement="guide" />
         {contentLanguage !== language ? (

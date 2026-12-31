@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { FormField, SelectField, TextAreaField } from '../../components/ui/FormField';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States';
+import { ElementTypeCoverField, type CoverAsset } from '../../components/admin/ElementTypeCoverField';
 import { LanguageLegend } from '../../components/admin/LanguageLegend';
 import { adminRepository, canUseSupabase } from '../../data/supabaseRepository';
 import { elementTypeIconOptions, isElementTypeIcon } from '../../lib/typeIcons';
@@ -25,6 +26,7 @@ interface ElementTypeTranslationRow {
 
 interface ElementTypeRow {
   id?: string;
+  cover_media_asset_id?: string | null;
   slug: string;
   icon: string;
   sort_order: number;
@@ -40,6 +42,7 @@ interface TranslationForm {
 
 interface ElementTypeForm {
   slug: string;
+  cover_media_asset_id: string;
   icon: string;
   sort_order: number;
   is_active: boolean;
@@ -51,6 +54,7 @@ export function AdminElementTypeEdit() {
   const navigate = useNavigate();
   const [items, setItems] = useState<ElementTypeRow[]>([]);
   const [languages, setLanguages] = useState<LanguageRow[]>([]);
+  const [mediaAssets, setMediaAssets] = useState<CoverAsset[]>([]);
   const [form, setForm] = useState<ElementTypeForm>();
   const [isLoading, setLoading] = useState(true);
   const [isSubmitting, setSubmitting] = useState(false);
@@ -62,15 +66,17 @@ export function AdminElementTypeEdit() {
       setLoading(false);
       return;
     }
-    Promise.all([adminRepository.listElementTypes(), adminRepository.listLanguages()])
-      .then(([typeRows, languageRows]) => {
+    Promise.all([adminRepository.listElementTypes(), adminRepository.listLanguages(), adminRepository.listMediaAssets()])
+      .then(([typeRows, languageRows, assetRows]) => {
         const nextTypes = typeRows as unknown as ElementTypeRow[];
         const nextLanguages = (languageRows as unknown as LanguageRow[]).sort((a, b) => a.sort_order - b.sort_order);
         const type = nextTypes.find((item) => item.id === id);
         setItems(nextTypes);
         setLanguages(nextLanguages);
+        setMediaAssets(assetRows.filter((asset) => asset.media_type === 'image'));
         setForm(type ? {
           slug: type.slug,
+          cover_media_asset_id: type.cover_media_asset_id ?? '',
           icon: type.icon,
           sort_order: type.sort_order,
           is_active: type.is_active,
@@ -102,7 +108,13 @@ export function AdminElementTypeEdit() {
 
     setSubmitting(true);
     try {
-      await adminRepository.saveElementType({ id, ...form, slug: form.slug.trim(), icon: form.icon.trim() });
+      await adminRepository.saveElementType({
+        id,
+        ...form,
+        slug: form.slug.trim(),
+        icon: form.icon.trim(),
+        cover_media_asset_id: form.cover_media_asset_id || null
+      });
       setSuccess('Tipo guardado.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'No se pudo guardar el tipo.');
@@ -143,6 +155,12 @@ export function AdminElementTypeEdit() {
             <FormField label="Orden" type="number" value={form.sort_order} onChange={(event) => setForm({ ...form, sort_order: Number(event.target.value) })} />
             <label className="check-field"><input type="checkbox" checked={form.is_active} onChange={(event) => setForm({ ...form, is_active: event.target.checked })} /> Activo</label>
           </div>
+          <ElementTypeCoverField
+            assets={mediaAssets}
+            value={form.cover_media_asset_id}
+            onChange={(value) => setForm({ ...form, cover_media_asset_id: value })}
+            disabled={isSubmitting}
+          />
           <div className="translation-grid">
             {languages.map((language) => {
               const translation = form.translations.find((item) => item.language_id === language.id) ?? { language_id: language.id, name: '', description: '' };

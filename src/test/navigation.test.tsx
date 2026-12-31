@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mediaUrl } from '../lib/media';
 import { PublicTopNav } from '../components/PublicTopNav';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { AboutPage } from '../pages/public/AboutPage';
@@ -24,9 +25,11 @@ vi.mock('../data/repositories', async () => {
       getLanguages: async () => languages,
       getCollaborators: async () => [],
       getContactContent: async () => ({}),
-      getSiteContent: async (language: keyof typeof siteContent) => siteContent[language],
+      getSiteContent: async (language: keyof typeof siteContent) => ({ ...siteContent[language], cityImageObjectKey: 'type-covers/city.webp' }),
       getElementTypes: async () => [
-        ...elementTypes,
+        ...elementTypes.map((type) => type.id === 'type-monument'
+          ? { ...type, coverImageObjectKey: 'type-covers/monuments.webp' }
+          : type),
         { ...elementTypes[2], id: 'parks', sortOrder: 4, name: { es: 'Parques' } },
         { ...elementTypes[2], id: 'markets', sortOrder: 5, name: { es: 'Mercados' } },
         { ...elementTypes[2], id: 'people', sortOrder: 6, name: { es: 'Personajes' } },
@@ -93,7 +96,9 @@ describe('Vive Utrera navigation', () => {
     expect(footer.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/admin']);
 
     fireEvent.click(cards.getByRole('link', { name: /Monumentos/ }));
-    expect(await screen.findByRole('heading', { name: 'Monumentos', level: 1 })).toBeVisible();
+    const monuments = await screen.findByRole('heading', { name: 'Monumentos', level: 1 });
+    expect(monuments).toBeVisible();
+    expect(monuments.closest('header')?.querySelector('img')).toHaveAttribute('src', mediaUrl('type-covers/monuments.webp'));
     expect(screen.getByRole('textbox', { name: 'Buscar lugares' })).toHaveValue('');
     expect(await screen.findByRole('heading', { name: 'Parroquia de Santiago' })).toBeVisible();
 
@@ -106,7 +111,9 @@ describe('Vive Utrera navigation', () => {
     expect(selected).toHaveAttribute('aria-pressed', 'true');
     expect(selected).toHaveFocus();
     fireEvent.click(dialog.getByRole('button', { name: 'Calles' }));
-    expect(await screen.findByRole('heading', { name: 'Calles', level: 1 })).toBeVisible();
+    const streets = await screen.findByRole('heading', { name: 'Calles', level: 1 });
+    expect(streets).toBeVisible();
+    expect(streets.closest('header')?.querySelector('img')).toHaveAttribute('src', mediaUrl('type-covers/city.webp'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Calles y plazas del casco histórico.')).toBeVisible();
 
